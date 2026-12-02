@@ -237,7 +237,7 @@
 
     .status-error { color: #f87171; }
 
-    /* شريط اختيار الجودة (من الأقل إلى الأعلى) */
+    /* شريط اختيار الجودة */
     .quality-bar {
       display: none;
       align-items: center;
@@ -776,22 +776,12 @@
   </header>
 
   <div class="player-wrapper">
-    <!-- مشغل يوتيوب -->
     <div class="media-stage" id="ytBox">
-      <iframe
-        id="ytFrame"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allowfullscreen>
-      </iframe>
+      <iframe id="ytFrame" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     </div>
-
-    <!-- مشغل الفيديو (Xtream & M3U) -->
     <div class="media-stage" id="videoBox">
       <video id="videoPlayer" controls playsinline></video>
     </div>
-
-    <!-- مشغل الراديو -->
     <div class="radio-container" id="radioBox">
       <div class="radio-top">
         <img id="radioArt" class="radio-art" alt="Radio">
@@ -799,14 +789,10 @@
           <div class="radio-title" id="radioTitle">اختر محطة راديو</div>
           <div class="radio-sub" id="radioSub">LIVE FM</div>
         </div>
-        <div class="eq-bars" id="eqBars">
-          <span></span><span></span><span></span><span></span>
-        </div>
+        <div class="eq-bars" id="eqBars"><span></span><span></span><span></span><span></span></div>
       </div>
       <audio id="audioPlayer" controls></audio>
     </div>
-
-    <!-- شريط الحالة -->
     <div class="player-status">
       <span id="nowPlaying">اختر قناة للبدء...</span>
       <div class="status-right">
@@ -814,8 +800,6 @@
         <span id="streamStatus">جاهز</span>
       </div>
     </div>
-
-    <!-- شريط اختيار الجودة (مرتب من الأقل إلى الأعلى) -->
     <div class="quality-bar" id="qualityBar">
       <span class="quality-label">الجودة:</span>
       <div class="quality-pills" id="qualityPills"></div>
@@ -823,7 +807,6 @@
   </div>
 
   <div class="controls">
-    <!-- شريط الأقسام -->
     <div class="mode-switch">
       <button class="mode-btn active-server" id="btnModeServer" onclick="switchMode('server')">⚡ سيرفري</button>
       <button class="mode-btn" id="btnModeOfficial" onclick="switchMode('official')">✨ MBC ورسمي</button>
@@ -833,7 +816,6 @@
       <button class="mode-btn" id="btnModeFav" onclick="switchMode('fav')">★ المفضلة</button>
     </div>
 
-    <!-- شريط الاشتراك المسجل -->
     <div class="account-bar" id="accountBar">
       <div class="acc-info">
         <span>السيرفر: <strong id="accName">-</strong></span>
@@ -846,22 +828,17 @@
       </div>
     </div>
 
-    <!-- لوحة Xtream و M3U -->
     <div class="server-panel" id="serverPanel">
       <div class="server-type-tabs">
         <button class="srv-tab active" id="tabXtream" onclick="switchServerForm('xtream')">بيانات Xtream Codes</button>
         <button class="srv-tab" id="tabM3U" onclick="switchServerForm('m3u')">رابط أو ملف M3U</button>
       </div>
-
       <div class="srv-form" id="formXtream">
         <input type="url" id="xtHost" placeholder="رابط السيرفر: http://example.com:8080">
         <input type="text" id="xtUser" placeholder="Username (اسم المستخدم)">
         <input type="password" id="xtPass" placeholder="Password (كلمة المرور)">
-        <div class="srv-actions">
-          <button class="btn-primary" onclick="loginXtream()">دخول وتحميل القنوات</button>
-        </div>
+        <div class="srv-actions"><button class="btn-primary" onclick="loginXtream()">دخول وتحميل القنوات</button></div>
       </div>
-
       <div class="srv-form" id="formM3U" style="display:none;">
         <input type="url" id="m3uUrlInput" placeholder="رابط قائمة M3U: http://.../playlist.m3u">
         <div class="srv-actions">
@@ -872,10 +849,8 @@
       </div>
     </div>
 
-    <!-- التبويبات الفرعية -->
     <div class="playlist-tabs" id="subTabs"></div>
 
-    <!-- البحث + ترتيب أقل جودة أولاً -->
     <div class="search-row">
       <input type="text" id="searchInput" placeholder="ابحث باسم القناة أو الباقة..." oninput="filterItems()">
       <button class="sort-low-btn active" id="btnSortLow" onclick="toggleSortLowFirst()" title="عرض القنوات الأقل جودة أولاً">📶 الأقل أولاً</button>
@@ -943,7 +918,6 @@
       { key: 'all', label: 'الكل' }
     ];
 
-    // إعداد قائمة beIN الصوتية
     const BEIN_AUDIO_M3U = `#EXTM3U
 #EXTINF:-1 tvg-logo="https://i.ibb.co/5vfCzNb/was.png" group-title="beIN Audio", beIN Sports 1
 http://hamid-anisfm.ddns.net/beIN1/mpegts
@@ -965,6 +939,16 @@ http://hamid-anisfm.ddns.net/beIN8/mpegts
 http://hamid-anisfm.ddns.net/beIN9/mpegts`;
 
     const BEIN_AUDIO_URL = 'data:text/plain;charset=utf-8,' + encodeURIComponent(BEIN_AUDIO_M3U);
+
+    // يتم البحث عن الإذاعات ديناميكياً بدلاً من استخدام روابط ثابتة لا تعمل
+    const MASPERO_RADIO = [
+      { key: 'general', name: 'البرنامج العام', group: 'إذاعات ماسبيرو', searchTerm: 'البرنامج العام' },
+      { key: 'sharq', name: 'الشرق الأوسط', group: 'إذاعات ماسبيرو', searchTerm: 'الشرق الأوسط' },
+      { key: 'shabab', name: 'الشباب والرياضة', group: 'إذاعات ماسبيرو', searchTerm: 'الشباب والرياضة' },
+      { key: 'arab', name: 'صوت العرب', group: 'إذاعات ماسبيرو', searchTerm: 'صوت العرب' },
+      { key: 'quran', name: 'القرآن الكريم', group: 'إذاعات ماسبيرو', searchTerm: 'القرآن الكريم' },
+      { key: 'agany', name: 'إذاعة الأغاني', group: 'إذاعات ماسبيرو', searchTerm: 'الأغاني' }
+    ];
 
     const TV_SOURCES = [
       { key: 'eg', label: 'مصر M3U', url: 'https://iptv-org.github.io/iptv/countries/eg.m3u' },
@@ -988,6 +972,7 @@ http://hamid-anisfm.ddns.net/beIN9/mpegts`;
     ];
 
     const RADIO_SOURCES = [
+      { key: 'maspero', label: '📻 إذاعات ماسبيرو', custom: 'maspero' },
       { key: 'eg', label: 'راديو مصر', path: '/json/stations/bycountrycodeexact/EG?hidebroken=true&order=clickcount&reverse=true&limit=100' },
       { key: 'quran', label: 'القرآن الكريم', path: '/json/stations/bytag/quran?hidebroken=true&order=clickcount&reverse=true&limit=100' },
       { key: 'ara', label: 'راديو عربي', path: '/json/stations/bylanguage/arabic?hidebroken=true&order=clickcount&reverse=true&limit=150' }
@@ -1365,8 +1350,14 @@ http://hamid-anisfm.ddns.net/beIN9/mpegts`;
         renderSubTabs(TV_SOURCES, (src) => loadTV(src));
         loadTV(TV_SOURCES[0]);
       } else if (mode === 'radio') {
-        renderSubTabs(RADIO_SOURCES, (src) => loadRadio(src));
-        loadRadio(RADIO_SOURCES[0]);
+        renderSubTabs(RADIO_SOURCES, (src) => {
+          if (src.custom === 'maspero') {
+            loadMasperoRadio();
+          } else {
+            loadRadio(src);
+          }
+        });
+        loadMasperoRadio(); // تشغيل إذاعات ماسبيرو افتراضياً
       } else {
         subTabs.innerHTML = '';
         allItems = favorites;
@@ -1499,6 +1490,46 @@ http://hamid-anisfm.ddns.net/beIN9/mpegts`;
       } catch (e) {
         grid.innerHTML = '<div class="loader" style="color:#f87171;">تعذر تحميل القائمة. تأكد من الإنترنت.</div>';
         countEl.textContent = '0 CH';
+      }
+    }
+
+    // تحديث دالة جلب إذاعات ماسبيرو لاستخدام البحث الديناميكي
+    async function loadMasperoRadio() {
+      searchInput.value = '';
+      grid.innerHTML = '<div class="loader" style="color:#f59e0b;">جاري البحث عن روابط البث المباشر لإذاعات ماسبيرو...</div>';
+      
+      try {
+        const promises = MASPERO_RADIO.map(async (station) => {
+          const apiUrl = `${RADIO_MIRRORS[0]}/json/stations/search?name=${encodeURIComponent(station.searchTerm)}&limit=1&hidebroken=true`;
+          const res = await fetch(apiUrl);
+          if (!res.ok) return null;
+          const data = await res.json();
+          if (data && data.length > 0) {
+            return {
+              type: 'radio',
+              name: station.name,
+              url: data[0].url_resolved,
+              logo: data[0].favicon || '',
+              group: station.group
+            };
+          }
+          return null;
+        });
+
+        const results = await Promise.all(promises);
+        const validResults = results.filter(item => item !== null);
+
+        if (validResults.length > 0) {
+          allItems = validResults;
+          currentViewItems = validResults;
+          renderItems(currentViewItems);
+        } else {
+          grid.innerHTML = '<div class="loader" style="color:#f87171;">عذراً، لم يتم العثور على روابط بث مباشرة متاحة حالياً لهذه الإذاعات. يمكنك تجربة قسم "راديو مصر" أو "راديو عربي".</div>';
+          countEl.textContent = '0 FM';
+        }
+      } catch (e) {
+        grid.innerHTML = '<div class="loader" style="color:#f87171;">تعذر الاتصال بقاعدة بيانات الراديو. تأكد من اتصالك بالإنترنت.</div>';
+        countEl.textContent = '0 FM';
       }
     }
 
