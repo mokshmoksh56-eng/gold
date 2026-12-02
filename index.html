@@ -1,396 +1,549 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>قارن واشتري - مقارنة أسعار أمازون ونون وجوميا</title>
-    <meta name="description" content="قارن أسعار المنتجات بين أمازون مصر ونون وجوميا واعرف الأرخص قبل الشراء مع أحدث أكواد الخصم.">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Cairo', sans-serif;
-            background-color: #f1f5f9;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .num-en { font-variant-numeric: lining-nums; direction: ltr; display: inline-block; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0b0f19">
+  <title>IPTV Live Player</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <style>
+    :root {
+      --bg-dark: #0b0f19;
+      --card-bg: #151c2c;
+      --card-hover: #1e293b;
+      --turquoise: #06b6d4;
+      --burgundy: #9f1239;
+      --gold: #f59e0b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* الهيدر */
+    header {
+      background: linear-gradient(135deg, #111827, #1e1b2e);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--turquoise);
+      box-shadow: 0 4px 15px rgba(6, 182, 212, 0.15);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      background-color: #ef4444;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #ef4444;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .counter-badge {
+      background: var(--burgundy);
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      direction: ltr;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    /* مشغل الفيديو */
+    .player-wrapper {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #000;
+      width: 100%;
+      border-bottom: 1px solid #1e293b;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .video-container {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #000;
+    }
+
+    .player-status {
+      background: #111827;
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--turquoise);
+      border-top: 1px solid #1e293b;
+    }
+
+    .status-error {
+      color: #f87171;
+    }
+
+    /* أدوات التحكم والبحث */
+    .controls {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .playlist-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .playlist-tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid #2d3748;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      box-shadow: 0 3px 0 #090d16;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--turquoise), #0891b2);
+      color: #0b0f19;
+      border-color: var(--turquoise);
+      box-shadow: 0 3px 0 #155e75;
+    }
+
+    .tab-btn.fav-tab.active {
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      border-color: var(--gold);
+      box-shadow: 0 3px 0 #92400e;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-box input {
+      flex: 1;
+      background: var(--card-bg);
+      border: 1px solid #334155;
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--turquoise);
+      box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.25);
+    }
+
+    /* شبكة القنوات */
+    .channels-grid {
+      padding: 8px 16px 30px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 12px;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .channel-card {
+      background: var(--card-bg);
+      border: 1px solid #263147;
+      border-radius: 14px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.15s, border-color 0.2s;
+      box-shadow: 0 5px 0 #090d16, 0 8px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .channel-card:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #090d16;
+    }
+
+    .channel-card.playing {
+      border-color: var(--turquoise);
+      background: linear-gradient(180deg, #162436, #151c2c);
+      box-shadow: 0 0 15px rgba(6, 182, 212, 0.35), 0 4px 0 #0e7490;
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(11, 15, 25, 0.7);
+      border: none;
+      color: #64748b;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fav-btn.is-fav {
+      color: var(--gold);
+    }
+
+    .channel-logo {
+      width: 62px;
+      height: 62px;
+      object-fit: contain;
+      background: #0b0f19;
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 10px;
+      border: 1px solid #1e293b;
+    }
+
+    .channel-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .channel-group {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .loader {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--turquoise);
+      font-weight: 700;
+    }
+  </style>
 </head>
-<body class="text-slate-800 flex flex-col min-h-screen">
+<body>
 
-    <!-- الهيدر -->
-    <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-lg">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-teal-500 flex items-center justify-center font-black text-xl shadow">
-                    ⚖️
-                </div>
-                <div>
-                    <h1 id="headerStoreName" class="font-black text-lg leading-tight">قارن واشتري</h1>
-                    <p class="text-xs text-teal-300 font-bold">مقارنة أسعار أمازون • نون • جوميا</p>
-                </div>
-            </div>
-            <button onclick="openInfoModal('contact')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 rounded-xl text-xs font-bold transition">
-                📩 اتصل بنا
-            </button>
-        </div>
+  <header>
+    <div class="brand">
+      <span class="live-dot"></span>
+      <span>بث مباشر IPTV</span>
+    </div>
+    <div class="counter-badge" id="channelCount">0 CH</div>
+  </header>
 
-        <!-- البحث والترتيب -->
-        <div class="max-w-6xl mx-auto px-4 pb-3 flex gap-2">
-            <div class="relative flex-1">
-                <input type="text" id="searchInput" oninput="renderProducts()" placeholder="ابحث عن منتج لمقارنة سعره..."
-                    class="w-full bg-slate-800 text-white placeholder-slate-400 rounded-xl py-2.5 pr-10 pl-4 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500">
-                <span class="absolute right-3 top-2.5 text-slate-400">🔍</span>
-            </div>
-            <select id="sortSelect" onchange="renderProducts()" class="bg-slate-800 text-white rounded-xl px-3 py-2 text-xs font-bold border border-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
-                <option value="newest">الأحدث</option>
-                <option value="cheapest">الأرخص سعراً</option>
-                <option value="savings">الأعلى توفيراً</option>
-            </select>
-        </div>
-    </header>
+  <div class="player-wrapper">
+    <div class="video-container">
+      <video id="videoPlayer" controls playsinline></video>
+    </div>
+    <div class="player-status">
+      <span id="nowPlaying">اختر قناة للبدء...</span>
+      <span id="streamStatus">جاهز</span>
+    </div>
+  </div>
 
-    <!-- الأقسام -->
-    <section class="max-w-6xl mx-auto w-full px-4 pt-4">
-        <div id="categoriesBar" class="flex gap-2 overflow-x-auto no-scrollbar pb-2"></div>
-    </section>
-
-    <!-- شبكة المنتجات -->
-    <main class="max-w-6xl mx-auto w-full px-4 pt-3 pb-12 flex-1">
-        <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-        <div id="emptyState" class="hidden text-center py-16">
-            <p class="text-4xl mb-2">🔍</p>
-            <p class="font-bold text-slate-500">لا توجد منتجات مطابقة لبحثك حالياً</p>
-        </div>
-    </main>
-
-    <!-- الفوتر الإلزامي للقبول في أمازون وعرب كليكس -->
-    <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-auto">
-        <div class="max-w-6xl mx-auto px-4 py-8 space-y-5">
-            <!-- إخلاء مسؤولية الأفلييت -->
-            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 text-xs leading-relaxed text-slate-300">
-                <p class="font-black text-teal-400 mb-1">⚖️ إخلاء مسؤولية التسويق بالعمولة (Affiliate Disclosure):</p>
-                <p>
-                    يشارك موقع <span class="footerStoreName font-bold text-white">قارن واشتري</span> في برامج التسويق بالعمولة بما في ذلك برنامج شركاء أمازون (Amazon Associates) ونون وجوميا. عند شرائك من خلال الروابط الموجودة في الموقع، قد نحصل على عمولة بسيطة تساعدنا في استمرار الخدمة، وذلك <strong>دون أي تكلفة إضافية عليك إطلاقاً</strong>. الأسعار قابلة للتغيير من قِبل المتاجر في أي وقت.
-                </p>
-            </div>
-
-            <!-- روابط الصفحات القانونية -->
-            <div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-slate-800 text-xs font-bold">
-                <div class="flex flex-wrap gap-4">
-                    <button onclick="openInfoModal('about')" class="hover:text-teal-400 transition">من نحن</button>
-                    <button onclick="openInfoModal('privacy')" class="hover:text-teal-400 transition">سياسة الخصوصية</button>
-                    <button onclick="openInfoModal('terms')" class="hover:text-teal-400 transition">شروط الاستخدام</button>
-                    <button onclick="openInfoModal('contact')" class="hover:text-teal-400 transition">اتصل بنا</button>
-                </div>
-                <p class="text-slate-500">© <span class="num-en">2026</span> <span class="footerStoreName">قارن واشتري</span> — جميع الحقوق محفوظة</p>
-            </div>
-        </div>
-    </footer>
-
-    <!-- نافذة عرض الصفحات القانونية -->
-    <div id="infoModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
-            <div class="bg-slate-900 text-white p-4 flex justify-between items-center">
-                <h2 id="infoModalTitle" class="font-black text-base"></h2>
-                <button onclick="closeInfoModal()" class="w-8 h-8 rounded-full bg-slate-800 font-bold">✕</button>
-            </div>
-            <div id="infoModalBody" class="p-5 overflow-y-auto text-sm leading-relaxed text-slate-700 space-y-3 font-semibold"></div>
-        </div>
+  <div class="controls">
+    <div class="playlist-tabs">
+      <button class="tab-btn active" onclick="loadPlaylist('eg', this)">مصر</button>
+      <button class="tab-btn" onclick="loadPlaylist('ara', this)">كل العرب</button>
+      <button class="tab-btn" onclick="loadPlaylist('sports', this)">رياضة</button>
+      <button class="tab-btn" onclick="loadPlaylist('news', this)">أخبار</button>
+      <button class="tab-btn fav-tab" onclick="showFavorites(this)">★ المفضلة</button>
     </div>
 
-    <!-- إشعار سريع -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-5 py-2.5 rounded-full text-sm font-bold shadow-xl"></div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="ابحث باسم القناة..." oninput="filterChannels()">
+    </div>
+  </div>
 
-    <script>
-        function playClickSound() {
-            try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(620, ctx.currentTime);
-                gain.gain.setValueAtTime(0.04, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.05);
-            } catch (e) {}
+  <div class="channels-grid" id="channelsGrid">
+    <div class="loader">جاري تحميل القنوات من GitHub...</div>
+  </div>
+
+  <script>
+    const PLAYLISTS = {
+      eg: 'https://iptv-org.github.io/iptv/countries/eg.m3u',
+      ara: 'https://iptv-org.github.io/iptv/languages/ara.m3u',
+      sports: 'https://iptv-org.github.io/iptv/categories/sports.m3u',
+      news: 'https://iptv-org.github.io/iptv/categories/news.m3u'
+    };
+
+    const FALLBACK_LOGO = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="%23151c2c"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="%2306b6d4" font-size="22" font-family="sans-serif" font-weight="bold">TV</text></svg>';
+
+    let allChannels = [];
+    let currentViewChannels = [];
+    let currentPlayingUrl = '';
+    let hls = null;
+    let favorites = JSON.parse(localStorage.getItem('iptv_favorites') || '[]');
+
+    const video = document.getElementById('videoPlayer');
+    const grid = document.getElementById('channelsGrid');
+    const countEl = document.getElementById('channelCount');
+    const nowPlayingEl = document.getElementById('nowPlaying');
+    const streamStatusEl = document.getElementById('streamStatus');
+    const searchInput = document.getElementById('searchInput');
+
+    // صوت نقرة خفيف
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playClickSound() {
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.05);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+      } catch (e) {}
+    }
+
+    // تحليل ملف M3U
+    function parseM3U(text) {
+      const lines = text.split(/\r?\n/);
+      const channels = [];
+      let current = null;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (line.startsWith('#EXTINF:')) {
+          const logoMatch = line.match(/tvg-logo="([^"]*)"/);
+          const groupMatch = line.match(/group-title="([^"]*)"/);
+          const nameParts = line.split(',');
+          const name = nameParts.length > 1 ? nameParts.slice(1).join(',').trim() : 'قناة بدون اسم';
+
+          current = {
+            name: name,
+            logo: logoMatch ? logoMatch[1] : '',
+            group: groupMatch ? groupMatch[1] : 'عام'
+          };
+        } else if (line && !line.startsWith('#') && current) {
+          current.url = line;
+          channels.push(current);
+          current = null;
         }
+      }
+      return channels;
+    }
 
-        const STORES = {
-            amazon: { name: 'أمازون', badgeBg: 'bg-slate-900 text-amber-400' },
-            noon:   { name: 'نون',    badgeBg: 'bg-yellow-300 text-slate-950' },
-            jumia:  { name: 'جوميا',  badgeBg: 'bg-orange-500 text-white' }
-        };
+    // جلب قائمة القنوات
+    async function loadPlaylist(key, btnElement) {
+      playClickSound();
+      if (btnElement) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btnElement.classList.add('active');
+      }
+      searchInput.value = '';
+      grid.innerHTML = '<div class="loader">جاري تحميل القنوات من GitHub...</div>';
 
-        const DEFAULT_PRODUCTS = [
-            {
-                id: 101,
-                name: "سماعة أذن لاسلكية Anker Soundcore R50i - أسود",
-                category: "إلكترونيات",
-                image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=500&q=80",
-                coupon: "SAVE10",
-                offers: {
-                    amazon: { price: 980, link: "https://www.amazon.eg/s?k=soundcore+r50i" },
-                    noon:   { price: 895, link: "https://www.noon.com/egypt-ar/search/?q=soundcore+r50i" },
-                    jumia:  { price: 1050, link: "https://www.jumia.com.eg/catalog/?q=soundcore+r50i" }
-                }
-            },
-            {
-                id: 102,
-                name: "ساعة ذكية مقاومة للماء مع شاشة AMOLED ومكالمات",
-                category: "إكسسوارات",
-                image: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=500&q=80",
-                coupon: "",
-                offers: {
-                    amazon: { price: 1450, link: "https://www.amazon.eg/s?k=smart+watch+amoled" },
-                    noon:   { price: 1620, link: "https://www.noon.com/egypt-ar/search/?q=smart+watch+amoled" },
-                    jumia:  { price: 1580, link: "https://www.jumia.com.eg/catalog/?q=smart+watch+amoled" }
-                }
-            },
-            {
-                id: 103,
-                name: "قلاية هوائية ديجيتال 5.5 لتر بدون زيت - 1700 وات",
-                category: "أدوات منزلية",
-                image: "https://images.unsplash.com/photo-1585515320310-259814833e62?w=500&q=80",
-                coupon: "OFF50",
-                offers: {
-                    amazon: { price: 3499, link: "https://www.amazon.eg/s?k=air+fryer" },
-                    noon:   { price: 3650, link: "https://www.noon.com/egypt-ar/search/?q=air+fryer" },
-                    jumia:  { price: 3190, link: "https://www.jumia.com.eg/catalog/?q=air+fryer" }
-                }
-            }
-        ];
+      try {
+        const response = await fetch(PLAYLISTS[key]);
+        if (!response.ok) throw new Error('فشل الاتصال');
+        const m3uText = await response.text();
+        allChannels = parseM3U(m3uText);
+        currentViewChannels = allChannels;
+        renderChannels(currentViewChannels);
+      } catch (err) {
+        grid.innerHTML = '<div class="loader" style="color:#f87171;">تعذر تحميل القائمة. تأكد من الاتصال بالإنترنت.</div>';
+        countEl.textContent = '0 CH';
+      }
+    }
 
-        const DEFAULT_SETTINGS = {
-            storeName: "قارن واشتري",
-            email: "contact@yourdomain.com",
-            whatsapp: "201000000000"
-        };
+    // عرض المفضلة
+    function showFavorites(btnElement) {
+      playClickSound();
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btnElement.classList.add('active');
+      searchInput.value = '';
+      allChannels = favorites;
+      currentViewChannels = favorites;
+      renderChannels(currentViewChannels);
+    }
 
-        let products = JSON.parse(localStorage.getItem('cmp_products')) || DEFAULT_PRODUCTS;
-        let settings = JSON.parse(localStorage.getItem('cmp_settings')) || DEFAULT_SETTINGS;
-        let activeCategory = "الكل";
+    // البحث
+    function filterChannels() {
+      const q = searchInput.value.trim().toLowerCase();
+      currentViewChannels = allChannels.filter(ch =>
+        ch.name.toLowerCase().includes(q) || ch.group.toLowerCase().includes(q)
+      );
+      renderChannels(currentViewChannels);
+    }
 
-        function showToast(msg) {
-            const t = document.getElementById('toast');
-            t.textContent = msg;
-            t.classList.remove('hidden');
-            setTimeout(() => t.classList.add('hidden'), 2500);
-        }
+    // إضافة أو حذف من المفضلة
+    function toggleFavorite(e, channel) {
+      e.stopPropagation();
+      playClickSound();
+      const idx = favorites.findIndex(f => f.url === channel.url);
+      if (idx > -1) {
+        favorites.splice(idx, 1);
+      } else {
+        favorites.push(channel);
+      }
+      localStorage.setItem('iptv_favorites', JSON.stringify(favorites));
+      renderChannels(currentViewChannels);
+    }
 
-        function copyCoupon(code) {
-            playClickSound();
-            navigator.clipboard.writeText(code).then(() => {
-                showToast(`تم نسخ كود الخصم: ${code} ✅`);
-            });
-        }
+    // رسم كروت القنوات
+    function renderChannels(list) {
+      countEl.textContent = `${list.length} CH`;
+      if (list.length === 0) {
+        grid.innerHTML = '<div class="loader" style="color:#94a3b8;">لا توجد قنوات مطابقة</div>';
+        return;
+      }
 
-        function getSortedOffers(product) {
-            const list = [];
-            ['amazon', 'noon', 'jumia'].forEach(key => {
-                const offer = product.offers?.[key];
-                if (offer && Number(offer.price) > 0 && offer.link) {
-                    list.push({
-                        storeKey: key,
-                        storeName: STORES[key].name,
-                        badgeBg: STORES[key].badgeBg,
-                        price: Number(offer.price),
-                        link: offer.link
-                    });
-                }
-            });
-            return list.sort((a, b) => a.price - b.price);
-        }
+      const fragment = document.createDocumentFragment();
+      list.forEach(ch => {
+        const isFav = favorites.some(f => f.url === ch.url);
+        const card = document.createElement('div');
+        card.className = 'channel-card' + (ch.url === currentPlayingUrl ? ' playing' : '');
+        card.onclick = () => playChannel(ch);
 
-        function renderCategories() {
-            const cats = ["الكل", "إلكترونيات", "موبايلات", "أدوات منزلية", "إكسسوارات"];
-            document.getElementById('categoriesBar').innerHTML = cats.map(c => `
-                <button onclick="selectCategory('${c}')"
-                    class="px-4 py-1.5 rounded-full text-xs font-black whitespace-nowrap transition ${
-                        activeCategory === c
-                        ? 'bg-teal-600 text-white shadow'
-                        : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-                    }">
-                    ${c}
-                </button>
-            `).join('');
-        }
+        const favBtn = document.createElement('button');
+        favBtn.className = 'fav-btn' + (isFav ? ' is-fav' : '');
+        favBtn.innerHTML = isFav ? '★' : '☆';
+        favBtn.onclick = (e) => toggleFavorite(e, ch);
 
-        function selectCategory(cat) {
-            playClickSound();
-            activeCategory = cat;
-            renderCategories();
-            renderProducts();
-        }
+        const img = document.createElement('img');
+        img.className = 'channel-logo';
+        img.loading = 'lazy';
+        img.src = ch.logo || FALLBACK_LOGO;
+        img.onerror = () => { img.src = FALLBACK_LOGO; };
 
-        function renderProducts() {
-            const q = document.getElementById('searchInput').value.trim().toLowerCase();
-            const sortBy = document.getElementById('sortSelect').value;
-            const grid = document.getElementById('productsGrid');
-            const empty = document.getElementById('emptyState');
+        const nameEl = document.createElement('div');
+        nameEl.className = 'channel-name';
+        nameEl.textContent = ch.name;
 
-            let list = products
-                .map(p => {
-                    const sortedOffers = getSortedOffers(p);
-                    const minPrice = sortedOffers.length ? sortedOffers[0].price : Infinity;
-                    const maxPrice = sortedOffers.length ? sortedOffers[sortedOffers.length - 1].price : 0;
-                    const savings = sortedOffers.length > 1 ? (maxPrice - minPrice) : 0;
-                    return { ...p, sortedOffers, minPrice, maxPrice, savings };
-                })
-                .filter(p => {
-                    const matchCat = activeCategory === "الكل" || p.category === activeCategory;
-                    const matchSearch = p.name.toLowerCase().includes(q);
-                    return matchCat && matchSearch && p.sortedOffers.length > 0;
-                });
+        const groupEl = document.createElement('div');
+        groupEl.className = 'channel-group';
+        groupEl.textContent = ch.group;
 
-            if (sortBy === 'cheapest') list.sort((a, b) => a.minPrice - b.minPrice);
-            else if (sortBy === 'savings') list.sort((a, b) => b.savings - a.savings);
+        card.appendChild(favBtn);
+        card.appendChild(img);
+        card.appendChild(nameEl);
+        card.appendChild(groupEl);
+        fragment.appendChild(card);
+      });
 
-            if (list.length === 0) {
-                grid.innerHTML = '';
-                empty.classList.remove('hidden');
-                return;
-            }
+      grid.innerHTML = '';
+      grid.appendChild(fragment);
+    }
 
-            empty.classList.add('hidden');
-            grid.innerHTML = list.map(p => {
-                const offersHtml = p.sortedOffers.map((offer, idx) => {
-                    const isCheapest = idx === 0;
-                    const diff = offer.price - p.minPrice;
+    // تشغيل القناة
+    function playChannel(ch) {
+      playClickSound();
+      currentPlayingUrl = ch.url;
+      nowPlayingEl.textContent = ch.name;
+      streamStatusEl.className = '';
+      streamStatusEl.textContent = 'جاري التحميل...';
 
-                    return `
-                        <a href="${offer.link}" target="_blank" rel="nofollow sponsored noopener" onclick="playClickSound()"
-                           class="flex items-center justify-between p-2.5 rounded-xl border transition active:scale-[0.99] ${
-                               isCheapest
-                               ? 'bg-emerald-50 border-emerald-400 shadow-sm hover:bg-emerald-100/70'
-                               : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
-                           }">
-                            <div class="flex items-center gap-2">
-                                <span class="${offer.badgeBg} text-[11px] font-black px-2.5 py-1 rounded-lg min-w-[60px] text-center">
-                                    ${offer.storeName}
-                                </span>
-                                ${isCheapest
-                                    ? `<span class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">الأرخص 🏆</span>`
-                                    : `<span class="text-[11px] font-bold text-rose-600 num-en">+${diff.toLocaleString('en-US')} ج.م</span>`
-                                }
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="font-black text-sm ${isCheapest ? 'text-emerald-800' : 'text-slate-700'} num-en">
-                                    ${offer.price.toLocaleString('en-US')} ج.م
-                                </span>
-                                <span class="text-xs font-black ${isCheapest ? 'text-emerald-700' : 'text-slate-400'}">↗️</span>
-                            </div>
-                        </a>
-                    `;
-                }).join('');
+      renderChannels(currentViewChannels);
 
-                return `
-                <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col hover:shadow-md transition">
-                    <div class="relative h-48 bg-slate-100 overflow-hidden">
-                        <img src="${p.image}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/400x300?text=No+Image'"
-                            class="w-full h-full object-cover">
-                        <span class="absolute top-3 right-3 bg-slate-900/80 backdrop-blur text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">
-                            ${p.category}
-                        </span>
-                        ${p.savings > 0 ? `
-                            <span class="absolute bottom-3 left-3 bg-rose-600 text-white text-xs font-black px-3 py-1 rounded-xl shadow">
-                                وفّر <span class="num-en">${p.savings.toLocaleString('en-US')}</span> ج.م 🔥
-                            </span>
-                        ` : ''}
-                    </div>
+      if (hls) {
+        hls.destroy();
+        hls = null;
+      }
 
-                    <div class="p-4 flex flex-col flex-1 justify-between gap-3">
-                        <div>
-                            <h3 class="font-black text-slate-800 text-sm leading-relaxed line-clamp-2">${p.name}</h3>
-                            <div class="flex items-baseline justify-between mt-2">
-                                <span class="text-xs font-bold text-slate-400">أقل سعر متاح:</span>
-                                <div>
-                                    <span class="font-black text-xl text-emerald-700 num-en">${p.minPrice.toLocaleString('en-US')}</span>
-                                    <span class="text-xs font-black text-emerald-700">ج.م</span>
-                                </div>
-                            </div>
-                        </div>
+      if (Hls.isSupported()) {
+        hls = new Hls({
+          enableWorker: true,
+          lowLatencyMode: true
+        });
+        hls.loadSource(ch.url);
+        hls.attachMedia(video);
 
-                        ${p.coupon ? `
-                            <div class="flex items-center justify-between bg-purple-50 border border-dashed border-purple-300 rounded-xl px-3 py-2">
-                                <span class="text-xs font-bold text-purple-900">🎟️ كود خصم: <strong class="num-en text-purple-700">${p.coupon}</strong></span>
-                                <button onclick="copyCoupon('${p.coupon}')" class="bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-black px-2.5 py-1 rounded-lg transition active:scale-95">
-                                    نسخ الكود
-                                </button>
-                            </div>
-                        ` : ''}
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          streamStatusEl.textContent = 'يعمل الآن';
+          video.play().catch(() => {});
+        });
 
-                        <div class="space-y-2 pt-2 border-t border-slate-100">
-                            <p class="text-[11px] font-bold text-slate-400">ترتيب المتاجر (من الأرخص إلى الأغلى):</p>
-                            ${offersHtml}
-                        </div>
-                    </div>
-                </div>
-                `;
-            }).join('');
-        }
+        hls.on(Hls.Events.ERROR, (event, data) => {
+          if (data.fatal) {
+            streamStatusEl.className = 'status-error';
+            streamStatusEl.textContent = 'البث متوقف أو محجوب من المصدر';
+          }
+        });
+      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = ch.url;
+        video.addEventListener('loadedmetadata', () => {
+          streamStatusEl.textContent = 'يعمل الآن';
+          video.play().catch(() => {});
+        }, { once: true });
+      } else {
+        streamStatusEl.className = 'status-error';
+        streamStatusEl.textContent = 'المتصفح لا يدعم صيغة البث';
+      }
+    }
 
-        // الصفحات القانونية المطلوبة للقبول
-        function openInfoModal(type) {
-            playClickSound();
-            const titleEl = document.getElementById('infoModalTitle');
-            const bodyEl = document.getElementById('infoModalBody');
-            const name = settings.storeName;
-
-            if (type === 'about') {
-                titleEl.textContent = `من نحن — ${name}`;
-                bodyEl.innerHTML = `
-                    <p>موقع <strong>${name}</strong> هو منصة مستقلة لمقارنة أسعار المنتجات في أكبر المتاجر الإلكترونية في مصر (أمازون مصر، نون، وجوميا).</p>
-                    <p>هدفنا هو مساعدة المتسوقين على إيجاد أفضل سعر متاح لنفس المنتج في ثوانٍ، وتوفير الوقت والمال قبل اتخاذ قرار الشراء.</p>
-                `;
-            } else if (type === 'privacy') {
-                titleEl.textContent = "سياسة الخصوصية (Privacy Policy)";
-                bodyEl.innerHTML = `
-                    <p>نحن في <strong>${name}</strong> نحترم خصوصية زوارنا بشكل كامل:</p>
-                    <ul class="list-disc pr-5 space-y-1.5">
-                        <li>لا نجمع أي بيانات شخصية حساسة أو بيانات بطاقات بنكية؛ جميع عمليات الشراء تتم مباشرة على المواقع الرسمية (أمازون، نون، جوميا).</li>
-                        <li>عند النقر على رابط منتج، يتم تحويلك للمتجر المعني وقد يستخدم المتجر ملفات تعريف الارتباط (Cookies) لتتبع عملية الشراء وحساب عمولة التسويق.</li>
-                        <li>لأي استفسار حول الخصوصية يمكنك التواصل معنا عبر صفحة "اتصل بنا".</li>
-                    </ul>
-                `;
-            } else if (type === 'terms') {
-                titleEl.textContent = "شروط الاستخدام";
-                bodyEl.innerHTML = `
-                    <p>الأسعار المعروضة في <strong>${name}</strong> يتم تحديثها بشكل دوري، ولكن السعر النهائي المعتمد هو السعر الظاهر داخل صفحة المتجر وقت إتمام الطلب.</p>
-                    <p>الموقع غير مسؤول عن سياسات الشحن أو الضمان أو الاسترجاع، حيث تخضع كل عملية شراء لشروط المتجر الذي تم الشراء منه.</p>
-                `;
-            } else if (type === 'contact') {
-                titleEl.textContent = "اتصل بنا";
-                bodyEl.innerHTML = `
-                    <p>يسعدنا تواصلك معنا لأي استفسار أو اقتراح منتج للمقارنة:</p>
-                    <div class="bg-slate-50 p-3 rounded-xl border space-y-2">
-                        <p>📧 البريد الإلكتروني: <a href="mailto:${settings.email}" class="text-teal-700 underline num-en">${settings.email}</a></p>
-                        <p>📱 واتساب: <a href="https://wa.me/${settings.whatsapp}" target="_blank" class="text-emerald-700 underline num-en">+${settings.whatsapp}</a></p>
-                    </div>
-                `;
-            }
-
-            document.getElementById('infoModal').classList.remove('hidden');
-        }
-
-        function closeInfoModal() {
-            document.getElementById('infoModal').classList.add('hidden');
-        }
-
-        function applySettings() {
-            document.getElementById('headerStoreName').textContent = settings.storeName;
-            document.title = `${settings.storeName} - مقارنة أسعار أمازون ونون وجوميا`;
-            document.querySelectorAll('.footerStoreName').forEach(el => el.textContent = settings.storeName);
-        }
-
-        applySettings();
-        renderCategories();
-        renderProducts();
-    </script>
+    // تحميل قنوات مصر تلقائياً عند الفتح
+    loadPlaylist('eg');
+  </script>
 </body>
 </html>
