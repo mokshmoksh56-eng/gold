@@ -943,6 +943,29 @@
       { key: 'all', label: 'الكل' }
     ];
 
+    // إعداد قائمة beIN الصوتية
+    const BEIN_AUDIO_M3U = `#EXTM3U
+#EXTINF:-1 tvg-logo="https://i.ibb.co/5vfCzNb/was.png" group-title="beIN Audio", beIN Sports 1
+http://hamid-anisfm.ddns.net/beIN1/mpegts
+#EXTINF:-1 tvg-logo="https://i.ibb.co/5vfCzNb/was.png" group-title="beIN Audio", beIN Sports 2
+http://hamid-anisfm.ddns.net/beIN2/mpegts
+#EXTINF:-1 tvg-logo="https://i.ibb.co/5vfCzNb/was.png" group-title="beIN Audio", beIN Sports 3
+http://hamid-anisfm.ddns.net/beIN3/mpegts
+#EXTINF:-1 tvg-logo="https://i.ibb.co/5vfCzNb/was.png" group-title="beIN Audio", beIN Sports 4
+http://hamid-anisfm.ddns.net/beIN4/mpegts
+#EXTINF:-1 tvg-logo="https://i.ibb.co/5vfCzNb/was.png" group-title="beIN Audio", beIN Sports 5
+http://hamid-anisfm.ddns.net/beIN5/mpegts
+#EXTINF:-1 tvg-logo="https://i.ibb.co/5vfCzNb/was.png" group-title="beIN Audio", beIN Sports 6
+http://hamid-anisfm.ddns.net/beIN6/mpegts
+#EXTINF:-1 tvg-logo="https://i.ibb.co/5vfCzNb/was.png" group-title="beIN Audio", beIN Sports 7
+http://hamid-anisfm.ddns.net/beIN7/mpegts
+#EXTINF:-1 tvg-logo="https://i.ibb.co/5vfCzNb/was.png" group-title="beIN Audio", beIN Sports 8
+http://hamid-anisfm.ddns.net/beIN8/mpegts
+#EXTINF:-1 tvg-logo="https://i.ibb.co/5vfCzNb/was.png" group-title="beIN Audio", beIN Sports 9
+http://hamid-anisfm.ddns.net/beIN9/mpegts`;
+
+    const BEIN_AUDIO_URL = 'data:text/plain;charset=utf-8,' + encodeURIComponent(BEIN_AUDIO_M3U);
+
     const TV_SOURCES = [
       { key: 'eg', label: 'مصر M3U', url: 'https://iptv-org.github.io/iptv/countries/eg.m3u' },
       { key: 'ara', label: 'كل العرب', url: 'https://iptv-org.github.io/iptv/languages/ara.m3u' },
@@ -954,7 +977,8 @@
       { key: 'it', label: 'إيطاليا', url: 'https://iptv-org.github.io/iptv/countries/it.m3u' },
       { key: 'uk', label: 'بريطانيا', url: 'https://iptv-org.github.io/iptv/countries/uk.m3u' },
       { key: 'sports', label: 'رياضة', url: 'https://iptv-org.github.io/iptv/categories/sports.m3u' },
-      { key: 'news', label: 'أخبار', url: 'https://iptv-org.github.io/iptv/categories/news.m3u' }
+      { key: 'news', label: 'أخبار', url: 'https://iptv-org.github.io/iptv/categories/news.m3u' },
+      { key: 'bein_audio', label: '🎧 صوتيات beIN', url: BEIN_AUDIO_URL }
     ];
 
     const RADIO_MIRRORS = [
@@ -977,7 +1001,7 @@
     let currentViewItems = [];
     let serverAllChannels = [];
     let currentPlayingKey = '';
-    let sortLowFirst = true; // الأقل جودة يظهر أولاً افتراضياً
+    let sortLowFirst = true; 
     let hls = null;
     let audioCtx = null;
 
@@ -1049,7 +1073,6 @@
       return item.type === 'yt' ? (item.ytMode + '_' + item.ytId) : item.url;
     }
 
-    // تصنيف جودة القناة من اسمها لترتيب القوائم من الأقل للأعلى
     function getQualityRank(name) {
       const n = (name || '').toUpperCase();
       if (/\b(LOW|LQ|240P|360P|MOBILE)\b/.test(n)) return 1;
@@ -1082,7 +1105,6 @@
       return `${day}/${mon}/${d.getFullYear()}`;
     }
 
-    // إعداد شريط الجودات لـ HLS (مرتب من الأقل للأعلى، ويشغّل الأقل أولاً)
     function setupQualitySelector(levels) {
       qualityPills.innerHTML = '';
 
@@ -1099,7 +1121,6 @@
         label: lvl.height ? `${lvl.height}p` : `${Math.max(1, Math.round((lvl.bitrate || 0) / 1000))}k`
       })).sort((a, b) => (a.height - b.height) || (a.bitrate - b.bitrate));
 
-      // إزالة الدقات المكررة مع الاحتفاظ بالأخف في البت ريت
       const uniqueLevels = [];
       const seenLabels = new Set();
       sorted.forEach(item => {
@@ -1124,7 +1145,6 @@
         return;
       }
 
-      // تشغيل أقل جودة متاحة تلقائياً في البداية
       const lowest = uniqueLevels[0];
       hls.startLevel = lowest.index;
       hls.currentLevel = lowest.index;
@@ -1138,7 +1158,6 @@
         qualityPills.appendChild(btn);
       });
 
-      // خيار التلقائي في نهاية القائمة
       const autoBtn = document.createElement('button');
       autoBtn.className = 'q-pill';
       autoBtn.textContent = 'Auto';
@@ -1469,11 +1488,12 @@
 
     async function loadTV(source) {
       searchInput.value = '';
-      grid.innerHTML = '<div class="loader">جاري تحميل القنوات المجانية...</div>';
+      grid.innerHTML = '<div class="loader">جاري تحميل القنوات...</div>';
       try {
         const res = await fetch(source.url);
         if (!res.ok) throw new Error();
-        allItems = parseM3U(await res.text(), 'tv');
+        const isAudio = source.key === 'bein_audio';
+        allItems = parseM3U(await res.text(), isAudio ? 'radio' : 'tv');
         currentViewItems = applyQualitySort(allItems);
         renderItems(currentViewItems);
       } catch (e) {
@@ -1674,7 +1694,7 @@
         radioArt.onerror = () => { radioArt.src = RADIO_LOGO; };
         streamStatusEl.textContent = 'جاري الاتصال...';
 
-        if (item.url.includes('.m3u8') && Hls.isSupported()) {
+        if ((item.url.includes('.m3u8') || item.url.includes('mpegts')) && Hls.isSupported()) {
           hls = new Hls();
           hls.loadSource(item.url);
           hls.attachMedia(audio);
@@ -1725,7 +1745,6 @@
       }
     }
 
-    // التشغيل الافتراضي
     if (savedServer) {
       switchMode('server');
     } else {
