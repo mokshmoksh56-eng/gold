@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#0b0f19">
-  <title>IPTV & Radio Live</title>
+  <title>تلفزيون نايل سات وراديو مباشر</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     :root {
@@ -13,6 +13,7 @@
       --turquoise: #06b6d4;
       --burgundy: #9f1239;
       --gold: #f59e0b;
+      --yt-red: #dc2626;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
     }
@@ -48,7 +49,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 800;
       color: var(--gold);
     }
@@ -79,7 +80,7 @@
       border: 1px solid rgba(245, 158, 11, 0.45);
     }
 
-    /* منطقة المشغل (تلفزيون أو راديو) */
+    /* منطقة المشغل الموحدة */
     .player-wrapper {
       position: sticky;
       top: 0;
@@ -90,7 +91,7 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
     }
 
-    .video-container {
+    .media-stage {
       position: relative;
       width: 100%;
       max-width: 900px;
@@ -99,12 +100,16 @@
       background: #000;
     }
 
-    video {
+    video, iframe {
       width: 100%;
       height: 100%;
       display: block;
+      border: 0;
       background: #000;
     }
+
+    #ytBox { display: block; }
+    #videoBox { display: none; }
 
     /* مشغل الراديو */
     .radio-container {
@@ -128,8 +133,8 @@
     }
 
     .radio-art {
-      width: 66px;
-      height: 66px;
+      width: 64px;
+      height: 64px;
       border-radius: 14px;
       object-fit: contain;
       background: #0b0f19;
@@ -139,10 +144,7 @@
       flex-shrink: 0;
     }
 
-    .radio-meta {
-      flex: 1;
-      min-width: 0;
-    }
+    .radio-meta { flex: 1; min-width: 0; }
 
     .radio-title {
       font-size: 1rem;
@@ -161,7 +163,6 @@
       text-align: right;
     }
 
-    /* موجات الصوت المتحركة */
     .eq-bars {
       display: flex;
       align-items: flex-end;
@@ -175,13 +176,11 @@
       height: 6px;
       background: var(--turquoise);
       border-radius: 4px;
-      transition: height 0.2s;
     }
 
     .eq-bars.playing span {
       animation: bounceEq 0.7s infinite ease-in-out alternate;
     }
-
     .eq-bars.playing span:nth-child(2) { animation-delay: 0.15s; background: var(--gold); }
     .eq-bars.playing span:nth-child(3) { animation-delay: 0.3s; }
     .eq-bars.playing span:nth-child(4) { animation-delay: 0.45s; background: var(--gold); }
@@ -204,21 +203,40 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       color: var(--turquoise);
       border-top: 1px solid #1e293b;
-      gap: 10px;
+      gap: 8px;
     }
 
     #nowPlaying {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      font-weight: 700;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .ext-link-btn {
+      display: none;
+      background: var(--yt-red);
+      color: #fff;
+      text-decoration: none;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
     }
 
     .status-error { color: #f87171; }
 
-    /* أدوات التحكم والتبديل */
+    /* أدوات التحكم */
     .controls {
       padding: 12px 16px;
       display: flex;
@@ -231,17 +249,17 @@
 
     .mode-switch {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
     }
 
     .mode-btn {
       background: var(--card-bg);
       color: var(--text-muted);
       border: 1px solid #2d3748;
-      padding: 10px;
+      padding: 9px 4px;
       border-radius: 12px;
-      font-size: 0.9rem;
+      font-size: 0.8rem;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 4px 0 #090d16;
@@ -251,6 +269,13 @@
     .mode-btn:active {
       transform: translateY(2px);
       box-shadow: 0 2px 0 #090d16;
+    }
+
+    .mode-btn.active-yt {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      color: #fff;
+      border-color: #ef4444;
+      box-shadow: 0 4px 0 #7f1d1d;
     }
 
     .mode-btn.active-tv {
@@ -288,9 +313,9 @@
       background: var(--card-bg);
       color: var(--text-muted);
       border: 1px solid #2d3748;
-      padding: 7px 14px;
+      padding: 7px 13px;
       border-radius: 10px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -303,25 +328,76 @@
       border-color: var(--gold);
     }
 
-    .search-box input {
-      width: 100%;
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-row input {
+      flex: 1;
       background: var(--card-bg);
       border: 1px solid #334155;
       color: var(--text-main);
       padding: 10px 14px;
       border-radius: 12px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       outline: none;
     }
 
-    .search-box input:focus {
+    .search-row input:focus {
       border-color: var(--turquoise);
       box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.25);
     }
 
-    /* شبكة القنوات والإذاعات */
+    .add-yt-toggle {
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #0b0f19;
+      border: none;
+      padding: 0 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 0 #92400e;
+    }
+
+    /* نموذج إضافة قناة يوتيوب مخصصة */
+    .add-box {
+      display: none;
+      background: #111827;
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px;
+      gap: 8px;
+      flex-direction: column;
+    }
+
+    .add-box.open { display: flex; }
+
+    .add-box input {
+      background: var(--bg-dark);
+      border: 1px solid #334155;
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .add-box button {
+      background: var(--turquoise);
+      color: #0b0f19;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* شبكة القنوات */
     .channels-grid {
-      padding: 8px 16px 32px;
+      padding: 8px 16px 34px;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
       gap: 12px;
@@ -356,6 +432,11 @@
       box-shadow: 0 0 15px rgba(6, 182, 212, 0.35), 0 4px 0 #0e7490;
     }
 
+    .channel-card.playing.is-yt {
+      border-color: #ef4444;
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.35), 0 4px 0 #991b1b;
+    }
+
     .channel-card.playing.is-radio {
       border-color: var(--gold);
       box-shadow: 0 0 15px rgba(245, 158, 11, 0.35), 0 4px 0 #92400e;
@@ -372,7 +453,8 @@
       direction: ltr;
     }
 
-    .type-pill.tv { background: rgba(6, 182, 212, 0.18); color: var(--turquoise); }
+    .type-pill.yt { background: rgba(220, 38, 38, 0.25); color: #fca5a5; }
+    .type-pill.tv { background: rgba(6, 182, 212, 0.2); color: var(--turquoise); }
     .type-pill.radio { background: rgba(159, 18, 57, 0.35); color: #fda4af; }
 
     .fav-btn {
@@ -395,14 +477,30 @@
     .fav-btn.is-fav { color: var(--gold); }
 
     .channel-logo {
-      width: 62px;
-      height: 62px;
+      width: 60px;
+      height: 60px;
       object-fit: contain;
       background: #0b0f19;
       border-radius: 12px;
       padding: 6px;
-      margin: 8px 0 10px;
+      margin: 10px 0 9px;
       border: 1px solid #1e293b;
+    }
+
+    .yt-badge-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      margin: 10px 0 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: #fff;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 2px solid var(--gold);
+      box-shadow: inset 0 0 12px rgba(245, 158, 11, 0.2);
     }
 
     .channel-name {
@@ -440,14 +538,24 @@
   <header>
     <div class="brand">
       <span class="live-dot"></span>
-      <span>تلفزيون وراديو مباشر</span>
+      <span>نايل سات لايف وراديو</span>
     </div>
     <div class="counter-badge" id="channelCount">0</div>
   </header>
 
   <div class="player-wrapper">
-    <!-- مشغل التلفزيون -->
-    <div class="video-container" id="videoBox">
+    <!-- مشغل يوتيوب لايف -->
+    <div class="media-stage" id="ytBox">
+      <iframe
+        id="ytFrame"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen>
+      </iframe>
+    </div>
+
+    <!-- مشغل قنوات M3U -->
+    <div class="media-stage" id="videoBox">
       <video id="videoPlayer" controls playsinline></video>
     </div>
 
@@ -467,24 +575,34 @@
     </div>
 
     <div class="player-status">
-      <span id="nowPlaying">اختر قناة أو إذاعة للبدء...</span>
-      <span id="streamStatus">جاهز</span>
+      <span id="nowPlaying">اختر قناة للبدء...</span>
+      <div class="status-right">
+        <a id="openExternalBtn" class="ext-link-btn" target="_blank" rel="noopener">فتح في يوتيوب ↗</a>
+        <span id="streamStatus">جاهز</span>
+      </div>
     </div>
   </div>
 
   <div class="controls">
-    <!-- التبديل الرئيسي بين التلفزيون والراديو والمفضلة -->
     <div class="mode-switch">
-      <button class="mode-btn active-tv" id="btnModeTV" onclick="switchMode('tv')">📺 تلفزيون</button>
+      <button class="mode-btn active-yt" id="btnModeYT" onclick="switchMode('yt')">🔴 يوتيوب</button>
+      <button class="mode-btn" id="btnModeTV" onclick="switchMode('tv')">📺 تلفزيون</button>
       <button class="mode-btn" id="btnModeRadio" onclick="switchMode('radio')">📻 راديو</button>
       <button class="mode-btn" id="btnModeFav" onclick="switchMode('fav')">★ المفضلة</button>
     </div>
 
-    <!-- التبويبات الفرعية -->
     <div class="playlist-tabs" id="subTabs"></div>
 
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="ابحث بالاسم..." oninput="filterItems()">
+    <div class="search-row">
+      <input type="text" id="searchInput" placeholder="ابحث باسم القناة..." oninput="filterItems()">
+      <button class="add-yt-toggle" id="btnAddToggle" onclick="toggleAddBox()">+ أضف قناة</button>
+    </div>
+
+    <!-- إضافة أي رابط يوتيوب مباشر وحفظه -->
+    <div class="add-box" id="addYtBox">
+      <input type="text" id="customName" placeholder="اسم القناة (مثال: قناة ON سبورت)">
+      <input type="text" id="customUrl" dir="ltr" placeholder="رابط بث يوتيوب أو معرف القناة (UC...)">
+      <button onclick="saveCustomYouTube()">حفظ وتشغيل القناة</button>
     </div>
   </div>
 
@@ -493,20 +611,47 @@
   </div>
 
   <script>
-    // مصادر التلفزيون (IPTV-org على GitHub)
+    // قنوات يوتيوب المباشرة الرسمية (مصرية وعربية وقرآن)
+    const YT_CHANNELS = [
+      // قنوات مصرية
+      { id: 'yt_extra', type: 'yt', cat: 'eg', name: 'إكسترا نيوز', short: 'eXtra', group: 'مصر • أخبار 24 ساعة', ytMode: 'channel', ytId: 'UCVzxmx0jaVj92JkFnJpadvg', watchUrl: 'https://www.youtube.com/channel/UCVzxmx0jaVj92JkFnJpadvg/live' },
+      { id: 'yt_qahera', type: 'yt', cat: 'eg', name: 'القاهرة الإخبارية', short: 'القاهرة', group: 'مصر • أخبار 24 ساعة', ytMode: 'channel', ytId: 'UCktyejXTxWaKfrgp1Oq7CMQ', watchUrl: 'https://www.youtube.com/channel/UCktyejXTxWaKfrgp1Oq7CMQ/live' },
+      { id: 'yt_ghad', type: 'yt', cat: 'eg', name: 'قناة الغد', short: 'الغد', group: 'مصر • أخبار 24 ساعة', ytMode: 'channel', ytId: 'UCH4UNKBHSNwstan99YDoCVg', watchUrl: 'https://www.youtube.com/channel/UCH4UNKBHSNwstan99YDoCVg/live' },
+      { id: 'yt_nahar', type: 'yt', cat: 'eg', name: 'تلفزيون النهار لايف', short: 'النهار', group: 'مصر • منوعات وبرامج', ytMode: 'channel', ytId: 'UCzKamNFKCvzLOrqfBUAsD6Q', watchUrl: 'https://www.youtube.com/channel/UCzKamNFKCvzLOrqfBUAsD6Q/live' },
+      { id: 'yt_balad', type: 'yt', cat: 'eg', name: 'صدى البلد', short: 'البلد', group: 'مصر • برامج ومنوعات', ytMode: 'channel', ytId: 'UCnjNNx-gJM7IAaPsqJ2x5Vw', watchUrl: 'https://www.youtube.com/channel/UCnjNNx-gJM7IAaPsqJ2x5Vw/live' },
+      { id: 'yt_dmc', type: 'yt', cat: 'eg', name: 'dmc لايف', short: 'dmc', group: 'مصر • منوعات وبرامج', ytMode: 'channel', ytId: 'UClWxVmz6anf2M58vK_LHZJg', watchUrl: 'https://www.youtube.com/channel/UClWxVmz6anf2M58vK_LHZJg/live' },
+      { id: 'yt_masr', type: 'yt', cat: 'eg', name: 'الفضائية المصرية', short: 'مصر', group: 'مصر • التلفزيون المصري', ytMode: 'channel', ytId: 'UC6P-ljgqUjv59Hzz1Fa2vXg', watchUrl: 'https://www.youtube.com/channel/UC6P-ljgqUjv59Hzz1Fa2vXg/live' },
+
+      // قنوات عربية (نايل سات 24 ساعة)
+      { id: 'yt_arabiya', type: 'yt', cat: 'arab', name: 'قناة العربية', short: 'العربية', group: 'أخبار عربية • 24 ساعة', ytMode: 'video', ytId: 'n7eQejkXbnM', watchUrl: 'https://www.youtube.com/watch?v=n7eQejkXbnM' },
+      { id: 'yt_hadath', type: 'yt', cat: 'arab', name: 'قناة الحدث', short: 'الحدث', group: 'أخبار عربية • 24 ساعة', ytMode: 'video', ytId: 'au8t81S0tag', watchUrl: 'https://www.youtube.com/watch?v=au8t81S0tag' },
+      { id: 'yt_sky', type: 'yt', cat: 'arab', name: 'سكاي نيوز عربية', short: 'SKY', group: 'أخبار عربية • 24 ساعة', ytMode: 'video', ytId: 'ppgTP8xQQsM', watchUrl: 'https://www.youtube.com/watch?v=ppgTP8xQQsM' },
+      { id: 'yt_jazeera', type: 'yt', cat: 'arab', name: 'قناة الجزيرة', short: 'الجزيرة', group: 'أخبار عربية • 24 ساعة', ytMode: 'video', ytId: 'bNyUyrR0PHo', watchUrl: 'https://www.youtube.com/watch?v=bNyUyrR0PHo' },
+      { id: 'yt_alaraby', type: 'yt', cat: 'arab', name: 'العربي أخبار', short: 'العربي', group: 'أخبار عربية • 24 ساعة', ytMode: 'video', ytId: 'e2RgSa1Wt5o', watchUrl: 'https://www.youtube.com/watch?v=e2RgSa1Wt5o' },
+
+      // القرآن والحرمين
+      { id: 'yt_makkah', type: 'yt', cat: 'quran', name: 'القرآن الكريم (مكة)', short: 'مكة 🕋', group: 'الحرم المكي • 24 ساعة', ytMode: 'video', ytId: 'IsJTAdC3-Jw', watchUrl: 'https://www.youtube.com/watch?v=IsJTAdC3-Jw' },
+      { id: 'yt_madinah', type: 'yt', cat: 'quran', name: 'السنة النبوية (المدينة)', short: 'المدينة', group: 'المسجد النبوي • 24 ساعة', ytMode: 'video', ytId: '10aUPlTW8wQ', watchUrl: 'https://www.youtube.com/watch?v=10aUPlTW8wQ' }
+    ];
+
+    const YT_TABS = [
+      { key: 'eg', label: 'قنوات مصرية' },
+      { key: 'arab', label: 'أخبار عربية' },
+      { key: 'quran', label: 'القرآن والحرمين' },
+      { key: 'all', label: 'الكل' }
+    ];
+
     const TV_SOURCES = [
-      { key: 'eg', label: 'مصر', url: 'https://iptv-org.github.io/iptv/countries/eg.m3u' },
+      { key: 'eg', label: 'مصر M3U', url: 'https://iptv-org.github.io/iptv/countries/eg.m3u' },
       { key: 'ara', label: 'كل العرب', url: 'https://iptv-org.github.io/iptv/languages/ara.m3u' },
       { key: 'sports', label: 'رياضة', url: 'https://iptv-org.github.io/iptv/categories/sports.m3u' },
       { key: 'news', label: 'أخبار', url: 'https://iptv-org.github.io/iptv/categories/news.m3u' }
     ];
 
-    // سيرفرات Radio Browser مفتوحة المصدر (مع تبديل تلقائي لو سيرفر بطيء)
     const RADIO_MIRRORS = [
       'https://de1.api.radio-browser.info',
       'https://fi1.api.radio-browser.info',
-      'https://nl1.api.radio-browser.info',
-      'https://at1.api.radio-browser.info'
+      'https://nl1.api.radio-browser.info'
     ];
 
     const RADIO_SOURCES = [
@@ -518,14 +663,18 @@
     const TV_LOGO = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="%23151c2c"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="%2306b6d4" font-size="22" font-family="sans-serif" font-weight="bold">TV</text></svg>';
     const RADIO_LOGO = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="%23151c2c"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="%23f59e0b" font-size="20" font-family="sans-serif" font-weight="bold">FM</text></svg>';
 
-    let currentMode = 'tv';
+    let currentMode = 'yt';
     let allItems = [];
     let currentViewItems = [];
-    let currentPlayingUrl = '';
+    let currentPlayingKey = '';
     let hls = null;
     let audioCtx = null;
-    let favorites = JSON.parse(localStorage.getItem('iptv_radio_favorites') || '[]');
 
+    let customYtChannels = JSON.parse(localStorage.getItem('custom_yt_channels') || '[]');
+    let favorites = JSON.parse(localStorage.getItem('nilesat_all_favorites') || '[]');
+
+    const ytBox = document.getElementById('ytBox');
+    const ytFrame = document.getElementById('ytFrame');
     const videoBox = document.getElementById('videoBox');
     const radioBox = document.getElementById('radioBox');
     const video = document.getElementById('videoPlayer');
@@ -539,25 +688,26 @@
     const countEl = document.getElementById('channelCount');
     const nowPlayingEl = document.getElementById('nowPlaying');
     const streamStatusEl = document.getElementById('streamStatus');
+    const openExternalBtn = document.getElementById('openExternalBtn');
     const searchInput = document.getElementById('searchInput');
+    const addYtBox = document.getElementById('addYtBox');
+    const btnAddToggle = document.getElementById('btnAddToggle');
 
     radioArt.src = RADIO_LOGO;
 
-    // ربط حركة الموجات بحالة الصوت
     audio.addEventListener('play', () => {
       eqBars.classList.add('playing');
       streamStatusEl.className = '';
-      streamStatusEl.textContent = 'البث يعمل';
+      streamStatusEl.textContent = 'يعمل الآن';
     });
     audio.addEventListener('pause', () => eqBars.classList.remove('playing'));
     audio.addEventListener('ended', () => eqBars.classList.remove('playing'));
     audio.addEventListener('error', () => {
       eqBars.classList.remove('playing');
       streamStatusEl.className = 'status-error';
-      streamStatusEl.textContent = 'تعذر تشغيل الإذاعة';
+      streamStatusEl.textContent = 'البث متوقف';
     });
 
-    // صوت نقرة خفيف
     function playClickSound() {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -576,22 +726,88 @@
       } catch (e) {}
     }
 
-    // التبديل بين الأقسام الرئيسية
+    function getItemKey(item) {
+      return item.type === 'yt' ? (item.ytMode + '_' + item.ytId) : item.url;
+    }
+
+    function toggleAddBox() {
+      playClickSound();
+      addYtBox.classList.toggle('open');
+    }
+
+    // استخراج معرف الفيديو أو القناة من رابط يوتيوب
+    function saveCustomYouTube() {
+      const name = document.getElementById('customName').value.trim();
+      const input = document.getElementById('customUrl').value.trim();
+      if (!name || !input) return alert('اكتب اسم القناة ورابط يوتيوب أولاً');
+
+      let ytMode = 'video';
+      let ytId = '';
+      let watchUrl = input;
+
+      if (/^UC[\w-]{20,}$/.test(input)) {
+        ytMode = 'channel';
+        ytId = input;
+        watchUrl = `https://www.youtube.com/channel/${ytId}/live`;
+      } else if (input.includes('/channel/')) {
+        ytMode = 'channel';
+        ytId = input.split('/channel/')[1].split(/[/?#]/)[0];
+        watchUrl = `https://www.youtube.com/channel/${ytId}/live`;
+      } else {
+        const match = input.match(/(?:v=|youtu\.be\/|live\/|embed\/)([\w-]{11})/);
+        if (match) {
+          ytMode = 'video';
+          ytId = match[1];
+          watchUrl = `https://www.youtube.com/watch?v=${ytId}`;
+        } else {
+          return alert('الرابط غير صالح. ضع رابط فيديو بث مباشر من يوتيوب أو معرف قناة يبدأ بـ UC');
+        }
+      }
+
+      const newCh = {
+        id: 'custom_' + Date.now(),
+        type: 'yt',
+        cat: 'eg',
+        name,
+        short: name.slice(0, 6),
+        group: 'قناة مضافة من يوتيوب',
+        ytMode,
+        ytId,
+        watchUrl
+      };
+
+      customYtChannels.unshift(newCh);
+      localStorage.setItem('custom_yt_channels', JSON.stringify(customYtChannels));
+      document.getElementById('customName').value = '';
+      document.getElementById('customUrl').value = '';
+      addYtBox.classList.remove('open');
+
+      switchMode('yt');
+      playItem(newCh);
+    }
+
+    // التبديل بين الأقسام الأربعة
     function switchMode(mode) {
       playClickSound();
       currentMode = mode;
       searchInput.value = '';
+      addYtBox.classList.remove('open');
+      btnAddToggle.style.display = mode === 'yt' ? 'block' : 'none';
 
+      document.getElementById('btnModeYT').className = 'mode-btn' + (mode === 'yt' ? ' active-yt' : '');
       document.getElementById('btnModeTV').className = 'mode-btn' + (mode === 'tv' ? ' active-tv' : '');
       document.getElementById('btnModeRadio').className = 'mode-btn' + (mode === 'radio' ? ' active-radio' : '');
       document.getElementById('btnModeFav').className = 'mode-btn' + (mode === 'fav' ? ' active-fav' : '');
 
-      if (mode === 'tv') {
-        renderSubTabs(TV_SOURCES, (src, btn) => loadTV(src, btn));
-        loadTV(TV_SOURCES[0], subTabs.firstChild);
+      if (mode === 'yt') {
+        renderSubTabs(YT_TABS, (tab) => loadYouTubeTab(tab.key));
+        loadYouTubeTab('eg');
+      } else if (mode === 'tv') {
+        renderSubTabs(TV_SOURCES, (src) => loadTV(src));
+        loadTV(TV_SOURCES[0]);
       } else if (mode === 'radio') {
-        renderSubTabs(RADIO_SOURCES, (src, btn) => loadRadio(src, btn));
-        loadRadio(RADIO_SOURCES[0], subTabs.firstChild);
+        renderSubTabs(RADIO_SOURCES, (src) => loadRadio(src));
+        loadRadio(RADIO_SOURCES[0]);
       } else {
         subTabs.innerHTML = '';
         allItems = favorites;
@@ -610,13 +826,20 @@
           playClickSound();
           subTabs.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
-          onClickFn(src, btn);
+          onClickFn(src);
         };
         subTabs.appendChild(btn);
       });
     }
 
-    // تحليل M3U للتلفزيون
+    function loadYouTubeTab(catKey) {
+      searchInput.value = '';
+      const combined = [...customYtChannels, ...YT_CHANNELS];
+      allItems = catKey === 'all' ? combined : combined.filter(c => c.cat === catKey);
+      currentViewItems = allItems;
+      renderItems(currentViewItems);
+    }
+
     function parseM3U(text) {
       const lines = text.split(/\r?\n/);
       const items = [];
@@ -628,13 +851,12 @@
           const logoMatch = line.match(/tvg-logo="([^"]*)"/);
           const groupMatch = line.match(/group-title="([^"]*)"/);
           const nameParts = line.split(',');
-          const name = nameParts.length > 1 ? nameParts.slice(1).join(',').trim() : 'قناة بدون اسم';
-
+          const name = nameParts.length > 1 ? nameParts.slice(1).join(',').trim() : 'قناة';
           current = {
             type: 'tv',
             name,
             logo: logoMatch ? logoMatch[1] : '',
-            group: groupMatch ? groupMatch[1] : 'تلفزيون'
+            group: groupMatch ? groupMatch[1] : 'IPTV'
           };
         } else if (line && !line.startsWith('#') && current) {
           current.url = line;
@@ -645,15 +867,13 @@
       return items;
     }
 
-    // تحميل قنوات التلفزيون
     async function loadTV(source) {
       searchInput.value = '';
-      grid.innerHTML = '<div class="loader">جاري تحميل قنوات التلفزيون...</div>';
+      grid.innerHTML = '<div class="loader">جاري تحميل قنوات GitHub...</div>';
       try {
         const res = await fetch(source.url);
         if (!res.ok) throw new Error();
-        const text = await res.text();
-        allItems = parseM3U(text);
+        allItems = parseM3U(await res.text());
         currentViewItems = allItems;
         renderItems(currentViewItems);
       } catch (e) {
@@ -662,11 +882,9 @@
       }
     }
 
-    // تحميل محطات الراديو مع التبديل التلقائي بين السيرفرات
     async function loadRadio(source) {
       searchInput.value = '';
-      grid.innerHTML = '<div class="loader" style="color:#f59e0b;">جاري تحميل إذاعات الراديو...</div>';
-
+      grid.innerHTML = '<div class="loader" style="color:#f59e0b;">جاري تحميل محطات الراديو...</div>';
       for (const mirror of RADIO_MIRRORS) {
         try {
           const res = await fetch(mirror + source.path);
@@ -679,36 +897,34 @@
               name: (st.name || 'إذاعة').trim(),
               url: st.url_resolved || st.url,
               logo: st.favicon || '',
-              group: st.bitrate ? `${st.codec || 'MP3'} • ${st.bitrate}kbps` : (st.country || 'FM Radio')
+              group: st.bitrate ? `${st.codec || 'MP3'} • ${st.bitrate}kbps` : 'FM Radio'
             }));
           currentViewItems = allItems;
           renderItems(currentViewItems);
           return;
         } catch (e) {}
       }
-
-      grid.innerHTML = '<div class="loader" style="color:#f87171;">تعذر الاتصال بسيرفر الراديو حالياً.</div>';
+      grid.innerHTML = '<div class="loader" style="color:#f87171;">تعذر الاتصال بسيرفر الراديو.</div>';
       countEl.textContent = '0';
     }
 
-    // البحث
     function filterItems() {
       const q = searchInput.value.trim().toLowerCase();
       currentViewItems = allItems.filter(item =>
-        item.name.toLowerCase().includes(q) || item.group.toLowerCase().includes(q)
+        item.name.toLowerCase().includes(q) || (item.group || '').toLowerCase().includes(q)
       );
       renderItems(currentViewItems);
     }
 
-    // المفضلة
     function toggleFavorite(e, item) {
       e.stopPropagation();
       playClickSound();
-      const idx = favorites.findIndex(f => f.url === item.url);
+      const key = getItemKey(item);
+      const idx = favorites.findIndex(f => getItemKey(f) === key);
       if (idx > -1) favorites.splice(idx, 1);
       else favorites.push(item);
 
-      localStorage.setItem('iptv_radio_favorites', JSON.stringify(favorites));
+      localStorage.setItem('nilesat_all_favorites', JSON.stringify(favorites));
       if (currentMode === 'fav') {
         allItems = favorites;
         currentViewItems = favorites;
@@ -716,39 +932,54 @@
       renderItems(currentViewItems);
     }
 
-    // عرض الكروت
     function renderItems(list) {
-      const suffix = currentMode === 'radio' ? ' FM' : (currentMode === 'tv' ? ' CH' : '');
+      const suffix = currentMode === 'radio' ? ' FM' : ' CH';
       countEl.textContent = `${list.length}${suffix}`;
 
       if (list.length === 0) {
-        grid.innerHTML = '<div class="loader" style="color:#94a3b8;">لا توجد نتائج</div>';
+        grid.innerHTML = '<div class="loader" style="color:#94a3b8;">لا توجد قنوات</div>';
         return;
       }
 
       const fragment = document.createDocumentFragment();
       list.forEach(item => {
-        const isFav = favorites.some(f => f.url === item.url);
-        const isPlaying = item.url === currentPlayingUrl;
+        const key = getItemKey(item);
+        const isFav = favorites.some(f => getItemKey(f) === key);
+        const isPlaying = key === currentPlayingKey;
+
         const card = document.createElement('div');
-        card.className = 'channel-card' + (isPlaying ? ' playing' : '') + (item.type === 'radio' ? ' is-radio' : '');
+        card.className = 'channel-card' +
+          (isPlaying ? ' playing' : '') +
+          (item.type === 'yt' ? ' is-yt' : '') +
+          (item.type === 'radio' ? ' is-radio' : '');
         card.onclick = () => playItem(item);
 
         const pill = document.createElement('span');
         pill.className = 'type-pill ' + item.type;
-        pill.textContent = item.type === 'radio' ? 'FM' : 'TV';
+        pill.textContent = item.type === 'yt' ? 'LIVE' : (item.type === 'radio' ? 'FM' : 'TV');
 
         const favBtn = document.createElement('button');
         favBtn.className = 'fav-btn' + (isFav ? ' is-fav' : '');
         favBtn.textContent = isFav ? '★' : '☆';
         favBtn.onclick = (e) => toggleFavorite(e, item);
 
-        const fallback = item.type === 'radio' ? RADIO_LOGO : TV_LOGO;
-        const img = document.createElement('img');
-        img.className = 'channel-logo';
-        img.loading = 'lazy';
-        img.src = item.logo || fallback;
-        img.onerror = () => { img.src = fallback; };
+        card.appendChild(pill);
+        card.appendChild(favBtn);
+
+        if (item.type === 'yt') {
+          const badge = document.createElement('div');
+          badge.className = 'yt-badge-icon';
+          badge.textContent = item.short || 'LIVE';
+          card.appendChild(badge);
+        } else {
+          const fallback = item.type === 'radio' ? RADIO_LOGO : TV_LOGO;
+          const img = document.createElement('img');
+          img.className = 'channel-logo';
+          img.loading = 'lazy';
+          img.src = item.logo || fallback;
+          img.onerror = () => { img.src = fallback; };
+          card.appendChild(img);
+        }
 
         const nameEl = document.createElement('div');
         nameEl.className = 'channel-name';
@@ -756,11 +987,8 @@
 
         const groupEl = document.createElement('div');
         groupEl.className = 'channel-group';
-        groupEl.textContent = item.group;
+        groupEl.textContent = item.group || '';
 
-        card.appendChild(pill);
-        card.appendChild(favBtn);
-        card.appendChild(img);
         card.appendChild(nameEl);
         card.appendChild(groupEl);
         fragment.appendChild(card);
@@ -770,8 +998,8 @@
       grid.appendChild(fragment);
     }
 
-    // إيقاف أي بث سابق
     function stopAllMedia() {
+      ytFrame.src = '';
       if (hls) {
         hls.destroy();
         hls = null;
@@ -783,35 +1011,42 @@
       audio.removeAttribute('src');
       audio.load();
       eqBars.classList.remove('playing');
+      openExternalBtn.style.display = 'none';
     }
 
-    // تشغيل القناة أو الإذاعة
     function playItem(item) {
       playClickSound();
       stopAllMedia();
 
-      currentPlayingUrl = item.url;
+      currentPlayingKey = getItemKey(item);
       nowPlayingEl.textContent = item.name;
       streamStatusEl.className = '';
-      streamStatusEl.textContent = 'جاري الاتصال...';
       renderItems(currentViewItems);
 
-      // بيانات شاشة القفل (Media Session)
-      if ('mediaSession' in navigator) {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: item.name,
-          artist: item.type === 'radio' ? 'راديو مباشر' : 'تلفزيون مباشر',
-          artwork: item.logo ? [{ src: item.logo }] : []
-        });
-      }
+      if (item.type === 'yt') {
+        ytBox.style.display = 'block';
+        videoBox.style.display = 'none';
+        radioBox.style.display = 'none';
 
-      if (item.type === 'radio') {
+        const embedUrl = item.ytMode === 'channel'
+          ? `https://www.youtube.com/embed/live_stream?channel=${item.ytId}&autoplay=1&rel=0`
+          : `https://www.youtube.com/embed/${item.ytId}?autoplay=1&rel=0`;
+
+        ytFrame.src = embedUrl;
+        streamStatusEl.textContent = 'يوتيوب مباشر';
+        openExternalBtn.href = item.watchUrl;
+        openExternalBtn.style.display = 'inline-block';
+
+      } else if (item.type === 'radio') {
+        ytBox.style.display = 'none';
         videoBox.style.display = 'none';
         radioBox.style.display = 'flex';
+
         radioTitle.textContent = item.name;
         radioSub.textContent = item.group || 'LIVE FM';
         radioArt.src = item.logo || RADIO_LOGO;
         radioArt.onerror = () => { radioArt.src = RADIO_LOGO; };
+        streamStatusEl.textContent = 'جاري الاتصال...';
 
         if (item.url.includes('.m3u8') && Hls.isSupported()) {
           hls = new Hls();
@@ -820,13 +1055,14 @@
           hls.on(Hls.Events.MANIFEST_PARSED, () => audio.play().catch(() => {}));
         } else {
           audio.src = item.url;
-          audio.play().catch(() => {
-            streamStatusEl.textContent = 'اضغط زر التشغيل';
-          });
+          audio.play().catch(() => { streamStatusEl.textContent = 'اضغط زر التشغيل'; });
         }
+
       } else {
+        ytBox.style.display = 'none';
         radioBox.style.display = 'none';
         videoBox.style.display = 'block';
+        streamStatusEl.textContent = 'جاري التحميل...';
 
         if (Hls.isSupported()) {
           hls = new Hls({ enableWorker: true, lowLatencyMode: true });
@@ -849,8 +1085,9 @@
       }
     }
 
-    // التشغيل الافتراضي
-    switchMode('tv');
+    // تشغيل افتراضي على قسم يوتيوب لايف (قنوات مصرية)
+    switchMode('yt');
+    playItem(YT_CHANNELS[0]);
   </script>
 </body>
 </html>
