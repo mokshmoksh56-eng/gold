@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#0b0f19">
-  <title>IPTV Pro — تلفزيون وراديو وبث مباشر</title>
+  <title>IPTV Pro — تحكم كامل بالجودة</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     :root {
@@ -237,6 +237,68 @@
 
     .status-error { color: #f87171; }
 
+    /* شريط اختيار الجودة (من الأقل إلى الأعلى) */
+    .quality-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: #0d1424;
+      padding: 7px 14px;
+      border-top: 1px solid #1e293b;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .quality-bar::-webkit-scrollbar { display: none; }
+
+    .quality-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--gold);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .quality-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .q-pill {
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid #334155;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .q-pill.active {
+      background: linear-gradient(135deg, var(--turquoise), #0891b2);
+      color: #0b0f19;
+      border-color: var(--turquoise);
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.35);
+    }
+
+    .q-pill.lowest-tag.active {
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #0b0f19;
+      border-color: var(--gold);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+    }
+
+    .q-pill.fixed-tag {
+      cursor: default;
+      background: rgba(6, 182, 212, 0.14);
+      color: var(--turquoise);
+      border-color: rgba(6, 182, 212, 0.35);
+    }
+
     /* أدوات التحكم والتبديل */
     .controls {
       padding: 12px 16px 6px;
@@ -314,7 +376,7 @@
       box-shadow: 0 4px 0 #713f12;
     }
 
-    /* لوحة سيرفري (Xtream + M3U) */
+    /* لوحة سيرفري */
     .server-panel {
       display: none;
       background: #111827;
@@ -371,9 +433,7 @@
       outline: none;
     }
 
-    .srv-form input:focus {
-      border-color: var(--gold);
-    }
+    .srv-form input:focus { border-color: var(--gold); }
 
     .srv-actions {
       display: flex;
@@ -431,7 +491,6 @@
     }
 
     .account-bar.visible { display: flex; }
-
     .acc-info strong { color: var(--gold); }
     .acc-exp { color: #34d399; font-weight: 800; direction: ltr; display: inline-block; }
 
@@ -485,6 +544,25 @@
       box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.25);
     }
 
+    .sort-low-btn {
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid #334155;
+      padding: 0 11px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 0 #090d16;
+    }
+
+    .sort-low-btn.active {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
     .add-yt-toggle {
       display: none;
       background: linear-gradient(135deg, var(--gold), #d97706);
@@ -521,7 +599,7 @@
       outline: none;
     }
 
-    /* شبكة القنوات والاختصارات */
+    /* شبكة القنوات */
     .channels-grid {
       padding: 8px 16px 36px;
       display: grid;
@@ -728,6 +806,7 @@
       <audio id="audioPlayer" controls></audio>
     </div>
 
+    <!-- شريط الحالة -->
     <div class="player-status">
       <span id="nowPlaying">اختر قناة للبدء...</span>
       <div class="status-right">
@@ -735,10 +814,16 @@
         <span id="streamStatus">جاهز</span>
       </div>
     </div>
+
+    <!-- شريط اختيار الجودة (مرتب من الأقل إلى الأعلى) -->
+    <div class="quality-bar" id="qualityBar">
+      <span class="quality-label">الجودة:</span>
+      <div class="quality-pills" id="qualityPills"></div>
+    </div>
   </div>
 
   <div class="controls">
-    <!-- شريط الأقسام الـ 6 -->
+    <!-- شريط الأقسام -->
     <div class="mode-switch">
       <button class="mode-btn active-server" id="btnModeServer" onclick="switchMode('server')">⚡ سيرفري</button>
       <button class="mode-btn" id="btnModeOfficial" onclick="switchMode('official')">✨ MBC ورسمي</button>
@@ -748,7 +833,7 @@
       <button class="mode-btn" id="btnModeFav" onclick="switchMode('fav')">★ المفضلة</button>
     </div>
 
-    <!-- شريط حالة الاشتراك المسجّل -->
+    <!-- شريط الاشتراك المسجل -->
     <div class="account-bar" id="accountBar">
       <div class="acc-info">
         <span>السيرفر: <strong id="accName">-</strong></span>
@@ -761,14 +846,13 @@
       </div>
     </div>
 
-    <!-- لوحة تسجيل الدخول بـ Xtream أو رابط/ملف M3U -->
+    <!-- لوحة Xtream و M3U -->
     <div class="server-panel" id="serverPanel">
       <div class="server-type-tabs">
         <button class="srv-tab active" id="tabXtream" onclick="switchServerForm('xtream')">بيانات Xtream Codes</button>
         <button class="srv-tab" id="tabM3U" onclick="switchServerForm('m3u')">رابط أو ملف M3U</button>
       </div>
 
-      <!-- نموذج Xtream -->
       <div class="srv-form" id="formXtream">
         <input type="url" id="xtHost" placeholder="رابط السيرفر: http://example.com:8080">
         <input type="text" id="xtUser" placeholder="Username (اسم المستخدم)">
@@ -778,7 +862,6 @@
         </div>
       </div>
 
-      <!-- نموذج M3U -->
       <div class="srv-form" id="formM3U" style="display:none;">
         <input type="url" id="m3uUrlInput" placeholder="رابط قائمة M3U: http://.../playlist.m3u">
         <div class="srv-actions">
@@ -789,12 +872,13 @@
       </div>
     </div>
 
-    <!-- التبويبات الفرعية (التصنيفات) -->
+    <!-- التبويبات الفرعية -->
     <div class="playlist-tabs" id="subTabs"></div>
 
-    <!-- البحث وإضافة يوتيوب -->
+    <!-- البحث + ترتيب أقل جودة أولاً -->
     <div class="search-row">
       <input type="text" id="searchInput" placeholder="ابحث باسم القناة أو الباقة..." oninput="filterItems()">
+      <button class="sort-low-btn active" id="btnSortLow" onclick="toggleSortLowFirst()" title="عرض القنوات الأقل جودة أولاً">📶 الأقل أولاً</button>
       <button class="add-yt-toggle" id="btnAddToggle" onclick="toggleAddBox()">+ أضف يوتيوب</button>
     </div>
 
@@ -810,7 +894,6 @@
   </div>
 
   <script>
-    // 1. اختصارات باقة MBC والمنصات الرسمية (تفتح البث الرسمي مباشرة)
     const OFFICIAL_PLATFORMS = [
       { type: 'official', cat: 'mbc', name: 'شاهد — كل قنوات MBC مباشر', short: 'SHAHID', group: 'البث الرسمي المجاني لباقة MBC', url: 'https://shahid.mbc.net/ar/livetv' },
       { type: 'official', cat: 'mbc', name: 'MBC مصر', short: 'MBC مصر', group: 'بث رسمي عبر شاهد', url: 'https://shahid.mbc.net/ar/livetv' },
@@ -836,7 +919,6 @@
       { key: 'platforms', label: 'منصات عربية ومصرية' }
     ];
 
-    // 2. قنوات يوتيوب المباشرة
     const YT_CHANNELS = [
       { type: 'yt', cat: 'eg', name: 'إكسترا نيوز', short: 'eXtra', group: 'مصر • أخبار 24 ساعة', ytMode: 'channel', ytId: 'UCVzxmx0jaVj92JkFnJpadvg', watchUrl: 'https://www.youtube.com/channel/UCVzxmx0jaVj92JkFnJpadvg/live' },
       { type: 'yt', cat: 'eg', name: 'القاهرة الإخبارية', short: 'القاهرة', group: 'مصر • أخبار 24 ساعة', ytMode: 'channel', ytId: 'UCktyejXTxWaKfrgp1Oq7CMQ', watchUrl: 'https://www.youtube.com/channel/UCktyejXTxWaKfrgp1Oq7CMQ/live' },
@@ -861,15 +943,20 @@
       { key: 'all', label: 'الكل' }
     ];
 
-    // 3. قوائم GitHub المجانية
     const TV_SOURCES = [
       { key: 'eg', label: 'مصر M3U', url: 'https://iptv-org.github.io/iptv/countries/eg.m3u' },
       { key: 'ara', label: 'كل العرب', url: 'https://iptv-org.github.io/iptv/languages/ara.m3u' },
+      { key: 'arab_region', label: 'قنوات عربية (الشرق الأوسط)', url: 'https://iptv-org.github.io/iptv/regions/arab.m3u' },
+      { key: 'sa', label: 'السعودية', url: 'https://iptv-org.github.io/iptv/countries/sa.m3u' },
+      { key: 'ae', label: 'الإمارات', url: 'https://iptv-org.github.io/iptv/countries/ae.m3u' },
+      { key: 'fr', label: 'فرنسا', url: 'https://iptv-org.github.io/iptv/countries/fr.m3u' },
+      { key: 'de', label: 'ألمانيا', url: 'https://iptv-org.github.io/iptv/countries/de.m3u' },
+      { key: 'it', label: 'إيطاليا', url: 'https://iptv-org.github.io/iptv/countries/it.m3u' },
+      { key: 'uk', label: 'بريطانيا', url: 'https://iptv-org.github.io/iptv/countries/uk.m3u' },
       { key: 'sports', label: 'رياضة', url: 'https://iptv-org.github.io/iptv/categories/sports.m3u' },
       { key: 'news', label: 'أخبار', url: 'https://iptv-org.github.io/iptv/categories/news.m3u' }
     ];
 
-    // 4. راديو GitHub (Radio Browser)
     const RADIO_MIRRORS = [
       'https://de1.api.radio-browser.info',
       'https://fi1.api.radio-browser.info',
@@ -885,11 +972,12 @@
     const TV_LOGO = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="%23151c2c"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="%2306b6d4" font-size="22" font-family="sans-serif" font-weight="bold">TV</text></svg>';
     const RADIO_LOGO = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="%23151c2c"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="%23f59e0b" font-size="20" font-family="sans-serif" font-weight="bold">FM</text></svg>';
 
-    let currentMode = 'server';
+    let currentMode = 'tv';
     let allItems = [];
     let currentViewItems = [];
     let serverAllChannels = [];
     let currentPlayingKey = '';
+    let sortLowFirst = true; // الأقل جودة يظهر أولاً افتراضياً
     let hls = null;
     let audioCtx = null;
 
@@ -913,7 +1001,10 @@
     const nowPlayingEl = document.getElementById('nowPlaying');
     const streamStatusEl = document.getElementById('streamStatus');
     const openExternalBtn = document.getElementById('openExternalBtn');
+    const qualityBar = document.getElementById('qualityBar');
+    const qualityPills = document.getElementById('qualityPills');
     const searchInput = document.getElementById('searchInput');
+    const btnSortLow = document.getElementById('btnSortLow');
     const serverPanel = document.getElementById('serverPanel');
     const accountBar = document.getElementById('accountBar');
     const accName = document.getElementById('accName');
@@ -958,17 +1049,115 @@
       return item.type === 'yt' ? (item.ytMode + '_' + item.ytId) : item.url;
     }
 
+    // تصنيف جودة القناة من اسمها لترتيب القوائم من الأقل للأعلى
+    function getQualityRank(name) {
+      const n = (name || '').toUpperCase();
+      if (/\b(LOW|LQ|240P|360P|MOBILE)\b/.test(n)) return 1;
+      if (/\b(SD|480P|576P)\b/.test(n)) return 2;
+      if (/\b(4K|UHD|2160P|HEVC)\b/.test(n)) return 5;
+      if (/\b(FHD|1080P|FULL\s*HD)\b/.test(n)) return 4;
+      if (/\b(HD|720P)\b/.test(n)) return 3;
+      return 2.5;
+    }
+
+    function applyQualitySort(list) {
+      if (!sortLowFirst || (currentMode !== 'server' && currentMode !== 'tv')) return list;
+      return [...list].sort((a, b) => getQualityRank(a.name) - getQualityRank(b.name));
+    }
+
+    function toggleSortLowFirst() {
+      playClickSound();
+      sortLowFirst = !sortLowFirst;
+      btnSortLow.classList.toggle('active', sortLowFirst);
+      btnSortLow.textContent = sortLowFirst ? '📶 الأقل أولاً' : '📶 ترتيب عادي';
+      filterItems();
+    }
+
     function formatUnixDate(ts) {
       if (!ts || ts === 'null') return 'مفتوح';
       const d = new Date(Number(ts) * 1000);
       if (isNaN(d.getTime())) return 'نشط';
       const day = String(d.getDate()).padStart(2, '0');
       const mon = String(d.getMonth() + 1).padStart(2, '0');
-      const yr = d.getFullYear();
-      return `${day}/${mon}/${yr}`;
+      return `${day}/${mon}/${d.getFullYear()}`;
     }
 
-    // التبديل بين نموذج Xtream ونموذج M3U
+    // إعداد شريط الجودات لـ HLS (مرتب من الأقل للأعلى، ويشغّل الأقل أولاً)
+    function setupQualitySelector(levels) {
+      qualityPills.innerHTML = '';
+
+      if (!levels || levels.length === 0) {
+        qualityBar.style.display = 'none';
+        hls.startLoad();
+        return;
+      }
+
+      const sorted = levels.map((lvl, idx) => ({
+        index: idx,
+        height: lvl.height || 0,
+        bitrate: lvl.bitrate || 0,
+        label: lvl.height ? `${lvl.height}p` : `${Math.max(1, Math.round((lvl.bitrate || 0) / 1000))}k`
+      })).sort((a, b) => (a.height - b.height) || (a.bitrate - b.bitrate));
+
+      // إزالة الدقات المكررة مع الاحتفاظ بالأخف في البت ريت
+      const uniqueLevels = [];
+      const seenLabels = new Set();
+      sorted.forEach(item => {
+        if (!seenLabels.has(item.label)) {
+          seenLabels.add(item.label);
+          uniqueLevels.push(item);
+        }
+      });
+
+      qualityBar.style.display = 'flex';
+
+      if (uniqueLevels.length === 1) {
+        const only = uniqueLevels[0];
+        const span = document.createElement('span');
+        span.className = 'q-pill fixed-tag';
+        span.textContent = `${only.label} (جودة وحيدة من المصدر)`;
+        qualityPills.appendChild(span);
+
+        hls.currentLevel = only.index;
+        hls.startLoad();
+        streamStatusEl.textContent = `يعمل (${only.label})`;
+        return;
+      }
+
+      // تشغيل أقل جودة متاحة تلقائياً في البداية
+      const lowest = uniqueLevels[0];
+      hls.startLevel = lowest.index;
+      hls.currentLevel = lowest.index;
+      hls.startLoad();
+
+      uniqueLevels.forEach((lvl, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'q-pill' + (i === 0 ? ' lowest-tag active' : '');
+        btn.textContent = i === 0 ? `${lvl.label} (الأقل)` : lvl.label;
+        btn.onclick = () => selectQuality(lvl.index, btn, lvl.label);
+        qualityPills.appendChild(btn);
+      });
+
+      // خيار التلقائي في نهاية القائمة
+      const autoBtn = document.createElement('button');
+      autoBtn.className = 'q-pill';
+      autoBtn.textContent = 'Auto';
+      autoBtn.onclick = () => selectQuality(-1, autoBtn, 'تلقائي');
+      qualityPills.appendChild(autoBtn);
+
+      streamStatusEl.textContent = `يعمل (${lowest.label})`;
+    }
+
+    function selectQuality(levelIndex, btnEl, label) {
+      if (!hls) return;
+      playClickSound();
+      hls.currentLevel = levelIndex;
+      qualityPills.querySelectorAll('.q-pill').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      streamStatusEl.className = '';
+      streamStatusEl.textContent = `الجودة: ${label}`;
+    }
+
     function switchServerForm(type) {
       playClickSound();
       document.getElementById('tabXtream').classList.toggle('active', type === 'xtream');
@@ -982,7 +1171,6 @@
       serverPanel.classList.toggle('open');
     }
 
-    // تسجيل الدخول بـ Xtream Codes API
     async function loginXtream(autoCreds = null) {
       let host = autoCreds ? autoCreds.host : document.getElementById('xtHost').value.trim();
       const user = autoCreds ? autoCreds.user : document.getElementById('xtUser').value.trim();
@@ -992,7 +1180,7 @@
       if (!/^https?:\/\//i.test(host)) host = 'http://' + host;
       host = host.replace(/\/+$/, '');
 
-      grid.innerHTML = '<div class="loader">جاري الاتصال بسيرفر Xtream وجلب الباقات والقنوات...</div>';
+      grid.innerHTML = '<div class="loader">جاري الاتصال بسيرفر Xtream وجلب الباقات...</div>';
 
       try {
         const baseApi = `${host}/player_api.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}`;
@@ -1022,18 +1210,10 @@
           name: s.name || 'قناة',
           logo: s.stream_icon || '',
           group: catMap[String(s.category_id)] || 'عام',
-          catId: String(s.category_id || ''),
           url: `${host}/live/${encodeURIComponent(user)}/${encodeURIComponent(pass)}/${s.stream_id}.m3u8`
         }));
 
-        // حفظ تلقائي للبيانات (Auto-login)
-        savedServer = {
-          mode: 'xtream',
-          host,
-          user,
-          pass,
-          exp: formatUnixDate(authData.user_info.exp_date)
-        };
+        savedServer = { mode: 'xtream', host, user, pass, exp: formatUnixDate(authData.user_info.exp_date) };
         localStorage.setItem('iptv_pro_server', JSON.stringify(savedServer));
 
         accName.textContent = user;
@@ -1043,12 +1223,11 @@
 
         buildServerCategoryTabs(serverAllChannels);
       } catch (err) {
-        grid.innerHTML = `<div class="loader" style="color:#f87171;">${err.message || 'تعذر الاتصال بالسيرفر (تحقق من الرابط أو تفعيل HTTP في الـ APK).'}</div>`;
+        grid.innerHTML = `<div class="loader" style="color:#f87171;">${err.message || 'تعذر الاتصال بالسيرفر.'}</div>`;
         serverPanel.classList.add('open');
       }
     }
 
-    // تحميل رابط M3U خاص
     async function loadCustomM3UUrl(autoUrl = null) {
       const url = autoUrl || document.getElementById('m3uUrlInput').value.trim();
       if (!url) return alert('أدخل رابط ملف M3U أولاً');
@@ -1057,8 +1236,7 @@
       try {
         const res = await fetch(url);
         if (!res.ok) throw new Error('تعذر تحميل الرابط');
-        const text = await res.text();
-        serverAllChannels = parseM3U(text, 'xtream');
+        serverAllChannels = parseM3U(await res.text(), 'xtream');
 
         savedServer = { mode: 'm3u_url', url, exp: 'قائمة M3U' };
         localStorage.setItem('iptv_pro_server', JSON.stringify(savedServer));
@@ -1070,11 +1248,10 @@
 
         buildServerCategoryTabs(serverAllChannels);
       } catch (err) {
-        grid.innerHTML = '<div class="loader" style="color:#f87171;">تعذر قراءة الرابط. يمكنك تحميل الملف ورفعه بزر "رفع ملف من الجهاز".</div>';
+        grid.innerHTML = '<div class="loader" style="color:#f87171;">تعذر قراءة الرابط. جرّب رفع الملف بزر "رفع ملف من الجهاز".</div>';
       }
     }
 
-    // قراءة ملف M3U محلي من جهاز المستخدم (يعمل بدون أي قيود CORS)
     function loadCustomM3UFile(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1101,7 +1278,7 @@
       serverPanel.classList.add('open');
       subTabs.innerHTML = '';
       countEl.textContent = '0 CH';
-      grid.innerHTML = '<div class="loader" style="color:#94a3b8;">أدخل بيانات سيرفر Xtream أو رابط/ملف M3U بالأعلى لتشغيل كل الباقات بما فيها MBC.</div>';
+      grid.innerHTML = '<div class="loader" style="color:#94a3b8;">أدخل بيانات سيرفر Xtream أو رابط/ملف M3U بالأعلى.</div>';
     }
 
     function buildServerCategoryTabs(channels) {
@@ -1112,22 +1289,22 @@
       renderSubTabs(tabs, (tab) => {
         searchInput.value = '';
         allItems = tab.key === '__all__' ? channels : channels.filter(c => (c.group || 'عام') === tab.key);
-        currentViewItems = allItems;
+        currentViewItems = applyQualitySort(allItems);
         renderItems(currentViewItems.slice(0, 300));
       });
 
       allItems = channels;
-      currentViewItems = channels;
+      currentViewItems = applyQualitySort(channels);
       renderItems(currentViewItems.slice(0, 300));
     }
 
-    // التبديل بين الأقسام الرئيسية الـ 6
     function switchMode(mode) {
       playClickSound();
       currentMode = mode;
       searchInput.value = '';
       addYtBox.classList.remove('open');
       btnAddToggle.style.display = mode === 'yt' ? 'block' : 'none';
+      btnSortLow.style.display = (mode === 'server' || mode === 'tv') ? 'block' : 'none';
 
       document.getElementById('btnModeServer').className = 'mode-btn' + (mode === 'server' ? ' active-server' : '');
       document.getElementById('btnModeOfficial').className = 'mode-btn' + (mode === 'official' ? ' active-official' : '');
@@ -1157,7 +1334,7 @@
           subTabs.innerHTML = '';
           serverPanel.classList.add('open');
           countEl.textContent = '0 CH';
-          grid.innerHTML = '<div class="loader" style="color:#94a3b8;">أدخل بيانات سيرفر Xtream أو رابط/ملف M3U بالأعلى لتشغيل كل القنوات والباقات داخل التطبيق.</div>';
+          grid.innerHTML = '<div class="loader" style="color:#94a3b8;">أدخل بيانات سيرفر Xtream أو رابط/ملف M3U بالأعلى لتشغيل كل القنوات.</div>';
         }
       } else if (mode === 'official') {
         renderSubTabs(OFFICIAL_TABS, (tab) => loadOfficialTab(tab.key));
@@ -1297,7 +1474,7 @@
         const res = await fetch(source.url);
         if (!res.ok) throw new Error();
         allItems = parseM3U(await res.text(), 'tv');
-        currentViewItems = allItems;
+        currentViewItems = applyQualitySort(allItems);
         renderItems(currentViewItems);
       } catch (e) {
         grid.innerHTML = '<div class="loader" style="color:#f87171;">تعذر تحميل القائمة. تأكد من الإنترنت.</div>';
@@ -1333,9 +1510,10 @@
 
     function filterItems() {
       const q = searchInput.value.trim().toLowerCase();
-      currentViewItems = allItems.filter(item =>
+      const filtered = allItems.filter(item =>
         item.name.toLowerCase().includes(q) || (item.group || '').toLowerCase().includes(q)
       );
+      currentViewItems = applyQualitySort(filtered);
       renderItems(currentViewItems.slice(0, 300));
     }
 
@@ -1458,6 +1636,8 @@
       audio.load();
       eqBars.classList.remove('playing');
       openExternalBtn.style.display = 'none';
+      qualityBar.style.display = 'none';
+      qualityPills.innerHTML = '';
     }
 
     function playItem(item) {
@@ -1478,7 +1658,7 @@
           ? `https://www.youtube.com/embed/live_stream?channel=${item.ytId}&autoplay=1&rel=0`
           : `https://www.youtube.com/embed/${item.ytId}?autoplay=1&rel=0`;
 
-        streamStatusEl.textContent = 'يوتيوب مباشر';
+        streamStatusEl.textContent = 'يوتيوب (غيّر الجودة من ⚙️)';
         openExternalBtn.href = item.watchUrl;
         openExternalBtn.textContent = 'فتح في يوتيوب ↗';
         openExternalBtn.style.display = 'inline-block';
@@ -1508,16 +1688,30 @@
         ytBox.style.display = 'none';
         radioBox.style.display = 'none';
         videoBox.style.display = 'block';
-        streamStatusEl.textContent = 'جاري التحميل...';
+        streamStatusEl.textContent = 'جاري قراءة الجودات...';
 
         if (Hls.isSupported()) {
-          hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+          hls = new Hls({
+            enableWorker: true,
+            lowLatencyMode: true,
+            autoStartLoad: false
+          });
           hls.loadSource(item.url);
           hls.attachMedia(video);
-          hls.on(Hls.Events.MANIFEST_PARSED, () => {
-            streamStatusEl.textContent = 'يعمل الآن';
+
+          hls.on(Hls.Events.MANIFEST_PARSED, (event, data) => {
+            setupQualitySelector(data.levels || hls.levels);
             video.play().catch(() => {});
           });
+
+          hls.on(Hls.Events.LEVEL_SWITCHED, (event, data) => {
+            const activeLvl = hls.levels[data.level];
+            if (activeLvl && hls.autoLevelEnabled) {
+              const tag = activeLvl.height ? `${activeLvl.height}p` : `${Math.round(activeLvl.bitrate / 1000)}k`;
+              streamStatusEl.textContent = `تلقائي (${tag})`;
+            }
+          });
+
           hls.on(Hls.Events.ERROR, (e, data) => {
             if (data.fatal) {
               streamStatusEl.className = 'status-error';
@@ -1531,11 +1725,11 @@
       }
     }
 
-    // التشغيل الافتراضي: لو فيه سيرفر محفوظ يفتح عليه، وإلا يفتح على باقة MBC والرسمي
+    // التشغيل الافتراضي
     if (savedServer) {
       switchMode('server');
     } else {
-      switchMode('official');
+      switchMode('tv');
     }
   </script>
 </body>
