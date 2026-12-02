@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#0b0f19">
-  <title>تلفزيون نايل سات وراديو مباشر</title>
+  <title>IPTV Pro — تلفزيون وراديو وبث مباشر</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     :root {
@@ -14,6 +14,7 @@
       --burgundy: #9f1239;
       --gold: #f59e0b;
       --yt-red: #dc2626;
+      --green: #10b981;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
     }
@@ -74,10 +75,10 @@
       color: #fff;
       padding: 4px 12px;
       border-radius: 20px;
-      font-size: 0.9rem;
-      font-weight: 800;
+      font-size: 0.92rem;
+      font-weight: 900;
       direction: ltr;
-      border: 1px solid rgba(245, 158, 11, 0.45);
+      border: 1px solid rgba(245, 158, 11, 0.5);
     }
 
     /* منطقة المشغل الموحدة */
@@ -108,8 +109,8 @@
       background: #000;
     }
 
-    #ytBox { display: block; }
-    #videoBox { display: none; }
+    #ytBox { display: none; }
+    #videoBox { display: block; }
 
     /* مشغل الراديو */
     .radio-container {
@@ -236,9 +237,9 @@
 
     .status-error { color: #f87171; }
 
-    /* أدوات التحكم */
+    /* أدوات التحكم والتبديل */
     .controls {
-      padding: 12px 16px;
+      padding: 12px 16px 6px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -249,17 +250,17 @@
 
     .mode-switch {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
     }
 
     .mode-btn {
       background: var(--card-bg);
       color: var(--text-muted);
       border: 1px solid #2d3748;
-      padding: 9px 4px;
+      padding: 10px 6px;
       border-radius: 12px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 4px 0 #090d16;
@@ -269,6 +270,20 @@
     .mode-btn:active {
       transform: translateY(2px);
       box-shadow: 0 2px 0 #090d16;
+    }
+
+    .mode-btn.active-server {
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #0b0f19;
+      border-color: var(--gold);
+      box-shadow: 0 4px 0 #92400e;
+    }
+
+    .mode-btn.active-official {
+      background: linear-gradient(135deg, #10b981, #047857);
+      color: #fff;
+      border-color: #34d399;
+      box-shadow: 0 4px 0 #065f46;
     }
 
     .mode-btn.active-yt {
@@ -293,11 +308,132 @@
     }
 
     .mode-btn.active-fav {
+      background: linear-gradient(135deg, #eab308, #a16207);
+      color: #0b0f19;
+      border-color: #facc15;
+      box-shadow: 0 4px 0 #713f12;
+    }
+
+    /* لوحة سيرفري (Xtream + M3U) */
+    .server-panel {
+      display: none;
+      background: #111827;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 16px;
+      padding: 14px;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    .server-panel.open { display: flex; }
+
+    .server-type-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .srv-tab {
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid #334155;
+      padding: 8px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .srv-tab.active {
+      background: rgba(6, 182, 212, 0.16);
+      color: var(--turquoise);
+      border-color: var(--turquoise);
+    }
+
+    .srv-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .srv-form input[type="text"],
+    .srv-form input[type="password"],
+    .srv-form input[type="url"] {
+      background: var(--bg-dark);
+      border: 1px solid #334155;
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      direction: ltr;
+      text-align: left;
+      outline: none;
+    }
+
+    .srv-form input:focus {
+      border-color: var(--gold);
+    }
+
+    .srv-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      flex: 1;
       background: linear-gradient(135deg, var(--gold), #d97706);
       color: #0b0f19;
-      border-color: var(--gold);
-      box-shadow: 0 4px 0 #92400e;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #92400e;
     }
+
+    .btn-secondary {
+      background: var(--card-bg);
+      color: var(--turquoise);
+      border: 1px solid var(--turquoise);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-danger {
+      background: rgba(159, 18, 57, 0.35);
+      color: #fda4af;
+      border: 1px solid #e11d48;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .account-bar {
+      display: none;
+      background: linear-gradient(135deg, #132234, #1c1626);
+      border: 1px solid var(--turquoise);
+      border-radius: 12px;
+      padding: 10px 12px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .account-bar.visible { display: flex; }
+
+    .acc-info strong { color: var(--gold); }
+    .acc-exp { color: #34d399; font-weight: 800; direction: ltr; display: inline-block; }
 
     .playlist-tabs {
       display: flex;
@@ -350,19 +486,19 @@
     }
 
     .add-yt-toggle {
+      display: none;
       background: linear-gradient(135deg, var(--gold), #d97706);
       color: #0b0f19;
       border: none;
       padding: 0 14px;
       border-radius: 12px;
       font-weight: 800;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
       white-space: nowrap;
       box-shadow: 0 3px 0 #92400e;
     }
 
-    /* نموذج إضافة قناة يوتيوب مخصصة */
     .add-box {
       display: none;
       background: #111827;
@@ -385,19 +521,9 @@
       outline: none;
     }
 
-    .add-box button {
-      background: var(--turquoise);
-      color: #0b0f19;
-      border: none;
-      padding: 10px;
-      border-radius: 10px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    /* شبكة القنوات */
+    /* شبكة القنوات والاختصارات */
     .channels-grid {
-      padding: 8px 16px 34px;
+      padding: 8px 16px 36px;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
       gap: 12px;
@@ -419,6 +545,8 @@
       position: relative;
       transition: transform 0.15s, border-color 0.2s;
       box-shadow: 0 5px 0 #090d16, 0 8px 15px rgba(0, 0, 0, 0.3);
+      text-decoration: none;
+      color: inherit;
     }
 
     .channel-card:active {
@@ -442,11 +570,16 @@
       box-shadow: 0 0 15px rgba(245, 158, 11, 0.35), 0 4px 0 #92400e;
     }
 
+    .channel-card.is-official {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(180deg, #132229, #151c2c);
+    }
+
     .type-pill {
       position: absolute;
       top: 8px;
       right: 8px;
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       font-weight: 800;
       padding: 2px 6px;
       border-radius: 6px;
@@ -455,7 +588,9 @@
 
     .type-pill.yt { background: rgba(220, 38, 38, 0.25); color: #fca5a5; }
     .type-pill.tv { background: rgba(6, 182, 212, 0.2); color: var(--turquoise); }
+    .type-pill.xtream { background: rgba(245, 158, 11, 0.22); color: var(--gold); }
     .type-pill.radio { background: rgba(159, 18, 57, 0.35); color: #fda4af; }
+    .type-pill.official { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
 
     .fav-btn {
       position: absolute;
@@ -487,20 +622,27 @@
       border: 1px solid #1e293b;
     }
 
-    .yt-badge-icon {
-      width: 60px;
-      height: 60px;
+    .badge-icon {
+      width: 62px;
+      height: 62px;
       border-radius: 14px;
       margin: 10px 0 9px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 1.05rem;
+      font-size: 0.98rem;
       color: #fff;
       background: linear-gradient(135deg, #1e293b, #0f172a);
       border: 2px solid var(--gold);
       box-shadow: inset 0 0 12px rgba(245, 158, 11, 0.2);
+      direction: ltr;
+    }
+
+    .badge-icon.mbc-style {
+      background: linear-gradient(135deg, #064e3b, #0f172a);
+      border-color: #10b981;
+      color: #6ee7b7;
     }
 
     .channel-name {
@@ -527,9 +669,21 @@
     .loader {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 40px 20px;
+      padding: 36px 20px;
       color: var(--turquoise);
       font-weight: 700;
+      line-height: 1.6;
+    }
+
+    .info-banner {
+      grid-column: 1 / -1;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: #a7f3d0;
+      line-height: 1.5;
     }
   </style>
 </head>
@@ -538,13 +692,13 @@
   <header>
     <div class="brand">
       <span class="live-dot"></span>
-      <span>نايل سات لايف وراديو</span>
+      <span>IPTV Pro — مباشر وراديو</span>
     </div>
     <div class="counter-badge" id="channelCount">0</div>
   </header>
 
   <div class="player-wrapper">
-    <!-- مشغل يوتيوب لايف -->
+    <!-- مشغل يوتيوب -->
     <div class="media-stage" id="ytBox">
       <iframe
         id="ytFrame"
@@ -554,7 +708,7 @@
       </iframe>
     </div>
 
-    <!-- مشغل قنوات M3U -->
+    <!-- مشغل الفيديو (Xtream & M3U) -->
     <div class="media-stage" id="videoBox">
       <video id="videoPlayer" controls playsinline></video>
     </div>
@@ -577,61 +731,127 @@
     <div class="player-status">
       <span id="nowPlaying">اختر قناة للبدء...</span>
       <div class="status-right">
-        <a id="openExternalBtn" class="ext-link-btn" target="_blank" rel="noopener">فتح في يوتيوب ↗</a>
+        <a id="openExternalBtn" class="ext-link-btn" target="_blank" rel="noopener">فتح خارجي ↗</a>
         <span id="streamStatus">جاهز</span>
       </div>
     </div>
   </div>
 
   <div class="controls">
+    <!-- شريط الأقسام الـ 6 -->
     <div class="mode-switch">
-      <button class="mode-btn active-yt" id="btnModeYT" onclick="switchMode('yt')">🔴 يوتيوب</button>
-      <button class="mode-btn" id="btnModeTV" onclick="switchMode('tv')">📺 تلفزيون</button>
+      <button class="mode-btn active-server" id="btnModeServer" onclick="switchMode('server')">⚡ سيرفري</button>
+      <button class="mode-btn" id="btnModeOfficial" onclick="switchMode('official')">✨ MBC ورسمي</button>
+      <button class="mode-btn" id="btnModeYT" onclick="switchMode('yt')">🔴 يوتيوب</button>
+      <button class="mode-btn" id="btnModeTV" onclick="switchMode('tv')">📺 مجاني</button>
       <button class="mode-btn" id="btnModeRadio" onclick="switchMode('radio')">📻 راديو</button>
       <button class="mode-btn" id="btnModeFav" onclick="switchMode('fav')">★ المفضلة</button>
     </div>
 
-    <div class="playlist-tabs" id="subTabs"></div>
-
-    <div class="search-row">
-      <input type="text" id="searchInput" placeholder="ابحث باسم القناة..." oninput="filterItems()">
-      <button class="add-yt-toggle" id="btnAddToggle" onclick="toggleAddBox()">+ أضف قناة</button>
+    <!-- شريط حالة الاشتراك المسجّل -->
+    <div class="account-bar" id="accountBar">
+      <div class="acc-info">
+        <span>السيرفر: <strong id="accName">-</strong></span>
+        <span style="margin: 0 6px;">|</span>
+        <span>الانتهاء: <span class="acc-exp" id="accExp">-</span></span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn-secondary" style="padding:5px 10px; font-size:0.75rem;" onclick="toggleServerPanel()">تغيير السيرفر</button>
+        <button class="btn-danger" onclick="logoutServer()">خروج</button>
+      </div>
     </div>
 
-    <!-- إضافة أي رابط يوتيوب مباشر وحفظه -->
+    <!-- لوحة تسجيل الدخول بـ Xtream أو رابط/ملف M3U -->
+    <div class="server-panel" id="serverPanel">
+      <div class="server-type-tabs">
+        <button class="srv-tab active" id="tabXtream" onclick="switchServerForm('xtream')">بيانات Xtream Codes</button>
+        <button class="srv-tab" id="tabM3U" onclick="switchServerForm('m3u')">رابط أو ملف M3U</button>
+      </div>
+
+      <!-- نموذج Xtream -->
+      <div class="srv-form" id="formXtream">
+        <input type="url" id="xtHost" placeholder="رابط السيرفر: http://example.com:8080">
+        <input type="text" id="xtUser" placeholder="Username (اسم المستخدم)">
+        <input type="password" id="xtPass" placeholder="Password (كلمة المرور)">
+        <div class="srv-actions">
+          <button class="btn-primary" onclick="loginXtream()">دخول وتحميل القنوات</button>
+        </div>
+      </div>
+
+      <!-- نموذج M3U -->
+      <div class="srv-form" id="formM3U" style="display:none;">
+        <input type="url" id="m3uUrlInput" placeholder="رابط قائمة M3U: http://.../playlist.m3u">
+        <div class="srv-actions">
+          <button class="btn-primary" onclick="loadCustomM3UUrl()">تحميل من الرابط</button>
+          <label class="btn-secondary" for="m3uFileInput">📂 رفع ملف من الجهاز</label>
+          <input type="file" id="m3uFileInput" accept=".m3u,.m3u8,.txt" style="display:none;" onchange="loadCustomM3UFile(event)">
+        </div>
+      </div>
+    </div>
+
+    <!-- التبويبات الفرعية (التصنيفات) -->
+    <div class="playlist-tabs" id="subTabs"></div>
+
+    <!-- البحث وإضافة يوتيوب -->
+    <div class="search-row">
+      <input type="text" id="searchInput" placeholder="ابحث باسم القناة أو الباقة..." oninput="filterItems()">
+      <button class="add-yt-toggle" id="btnAddToggle" onclick="toggleAddBox()">+ أضف يوتيوب</button>
+    </div>
+
     <div class="add-box" id="addYtBox">
-      <input type="text" id="customName" placeholder="اسم القناة (مثال: قناة ON سبورت)">
+      <input type="text" id="customName" placeholder="اسم القناة">
       <input type="text" id="customUrl" dir="ltr" placeholder="رابط بث يوتيوب أو معرف القناة (UC...)">
-      <button onclick="saveCustomYouTube()">حفظ وتشغيل القناة</button>
+      <button class="btn-primary" onclick="saveCustomYouTube()">حفظ وتشغيل القناة</button>
     </div>
   </div>
 
   <div class="channels-grid" id="channelsGrid">
-    <div class="loader">جاري التحميل...</div>
+    <div class="loader">اختر قسم للبدء...</div>
   </div>
 
   <script>
-    // قنوات يوتيوب المباشرة الرسمية (مصرية وعربية وقرآن)
+    // 1. اختصارات باقة MBC والمنصات الرسمية (تفتح البث الرسمي مباشرة)
+    const OFFICIAL_PLATFORMS = [
+      { type: 'official', cat: 'mbc', name: 'شاهد — كل قنوات MBC مباشر', short: 'SHAHID', group: 'البث الرسمي المجاني لباقة MBC', url: 'https://shahid.mbc.net/ar/livetv' },
+      { type: 'official', cat: 'mbc', name: 'MBC مصر', short: 'MBC مصر', group: 'بث رسمي عبر شاهد', url: 'https://shahid.mbc.net/ar/livetv' },
+      { type: 'official', cat: 'mbc', name: 'MBC مصر 2', short: 'MBC مصر 2', group: 'بث رسمي عبر شاهد', url: 'https://shahid.mbc.net/ar/livetv' },
+      { type: 'official', cat: 'mbc', name: 'MBC 1', short: 'MBC 1', group: 'بث رسمي عبر شاهد', url: 'https://shahid.mbc.net/ar/livetv' },
+      { type: 'official', cat: 'mbc', name: 'MBC 2 أفلام', short: 'MBC 2', group: 'بث رسمي عبر شاهد', url: 'https://shahid.mbc.net/ar/livetv' },
+      { type: 'official', cat: 'mbc', name: 'MBC Action', short: 'ACTION', group: 'بث رسمي عبر شاهد', url: 'https://shahid.mbc.net/ar/livetv' },
+      { type: 'official', cat: 'mbc', name: 'MBC Drama', short: 'DRAMA', group: 'بث رسمي عبر شاهد', url: 'https://shahid.mbc.net/ar/livetv' },
+      { type: 'official', cat: 'mbc', name: 'MBC Max', short: 'MAX', group: 'بث رسمي عبر شاهد', url: 'https://shahid.mbc.net/ar/livetv' },
+      { type: 'official', cat: 'mbc', name: 'MBC Bollywood', short: 'BOLLY', group: 'بث رسمي عبر شاهد', url: 'https://shahid.mbc.net/ar/livetv' },
+      { type: 'official', cat: 'mbc', name: 'MBC 3 أطفال', short: 'MBC 3', group: 'بث رسمي عبر شاهد', url: 'https://shahid.mbc.net/ar/livetv' },
+      { type: 'official', cat: 'mbc', name: 'MBC 4', short: 'MBC 4', group: 'بث رسمي عبر شاهد', url: 'https://shahid.mbc.net/ar/livetv' },
+      { type: 'official', cat: 'mbc', name: 'MBC العراق', short: 'العراق', group: 'بث رسمي عبر شاهد', url: 'https://shahid.mbc.net/ar/livetv' },
+      { type: 'official', cat: 'platforms', name: 'منصة WATCH IT', short: 'WATCH IT', group: 'قنوات ومسلسلات مصرية', url: 'https://www.watchit.com' },
+      { type: 'official', cat: 'platforms', name: 'بوابة ماسبيرو مباشر', short: 'ماسبيرو', group: 'التلفزيون المصري الرسمي', url: 'https://www.maspero.eg' },
+      { type: 'official', cat: 'platforms', name: 'رؤيا TV مباشر', short: 'رؤيا', group: 'بث مباشر مجاني', url: 'https://roya.tv/live-stream' },
+      { type: 'official', cat: 'platforms', name: 'تلفزيون دبي — أوان', short: 'أوان', group: 'قنوات دبي المباشرة', url: 'https://www.awaan.ae/live' }
+    ];
+
+    const OFFICIAL_TABS = [
+      { key: 'all', label: 'الكل' },
+      { key: 'mbc', label: 'باقة MBC (شاهد)' },
+      { key: 'platforms', label: 'منصات عربية ومصرية' }
+    ];
+
+    // 2. قنوات يوتيوب المباشرة
     const YT_CHANNELS = [
-      // قنوات مصرية
-      { id: 'yt_extra', type: 'yt', cat: 'eg', name: 'إكسترا نيوز', short: 'eXtra', group: 'مصر • أخبار 24 ساعة', ytMode: 'channel', ytId: 'UCVzxmx0jaVj92JkFnJpadvg', watchUrl: 'https://www.youtube.com/channel/UCVzxmx0jaVj92JkFnJpadvg/live' },
-      { id: 'yt_qahera', type: 'yt', cat: 'eg', name: 'القاهرة الإخبارية', short: 'القاهرة', group: 'مصر • أخبار 24 ساعة', ytMode: 'channel', ytId: 'UCktyejXTxWaKfrgp1Oq7CMQ', watchUrl: 'https://www.youtube.com/channel/UCktyejXTxWaKfrgp1Oq7CMQ/live' },
-      { id: 'yt_ghad', type: 'yt', cat: 'eg', name: 'قناة الغد', short: 'الغد', group: 'مصر • أخبار 24 ساعة', ytMode: 'channel', ytId: 'UCH4UNKBHSNwstan99YDoCVg', watchUrl: 'https://www.youtube.com/channel/UCH4UNKBHSNwstan99YDoCVg/live' },
-      { id: 'yt_nahar', type: 'yt', cat: 'eg', name: 'تلفزيون النهار لايف', short: 'النهار', group: 'مصر • منوعات وبرامج', ytMode: 'channel', ytId: 'UCzKamNFKCvzLOrqfBUAsD6Q', watchUrl: 'https://www.youtube.com/channel/UCzKamNFKCvzLOrqfBUAsD6Q/live' },
-      { id: 'yt_balad', type: 'yt', cat: 'eg', name: 'صدى البلد', short: 'البلد', group: 'مصر • برامج ومنوعات', ytMode: 'channel', ytId: 'UCnjNNx-gJM7IAaPsqJ2x5Vw', watchUrl: 'https://www.youtube.com/channel/UCnjNNx-gJM7IAaPsqJ2x5Vw/live' },
-      { id: 'yt_dmc', type: 'yt', cat: 'eg', name: 'dmc لايف', short: 'dmc', group: 'مصر • منوعات وبرامج', ytMode: 'channel', ytId: 'UClWxVmz6anf2M58vK_LHZJg', watchUrl: 'https://www.youtube.com/channel/UClWxVmz6anf2M58vK_LHZJg/live' },
-      { id: 'yt_masr', type: 'yt', cat: 'eg', name: 'الفضائية المصرية', short: 'مصر', group: 'مصر • التلفزيون المصري', ytMode: 'channel', ytId: 'UC6P-ljgqUjv59Hzz1Fa2vXg', watchUrl: 'https://www.youtube.com/channel/UC6P-ljgqUjv59Hzz1Fa2vXg/live' },
-
-      // قنوات عربية (نايل سات 24 ساعة)
-      { id: 'yt_arabiya', type: 'yt', cat: 'arab', name: 'قناة العربية', short: 'العربية', group: 'أخبار عربية • 24 ساعة', ytMode: 'video', ytId: 'n7eQejkXbnM', watchUrl: 'https://www.youtube.com/watch?v=n7eQejkXbnM' },
-      { id: 'yt_hadath', type: 'yt', cat: 'arab', name: 'قناة الحدث', short: 'الحدث', group: 'أخبار عربية • 24 ساعة', ytMode: 'video', ytId: 'au8t81S0tag', watchUrl: 'https://www.youtube.com/watch?v=au8t81S0tag' },
-      { id: 'yt_sky', type: 'yt', cat: 'arab', name: 'سكاي نيوز عربية', short: 'SKY', group: 'أخبار عربية • 24 ساعة', ytMode: 'video', ytId: 'ppgTP8xQQsM', watchUrl: 'https://www.youtube.com/watch?v=ppgTP8xQQsM' },
-      { id: 'yt_jazeera', type: 'yt', cat: 'arab', name: 'قناة الجزيرة', short: 'الجزيرة', group: 'أخبار عربية • 24 ساعة', ytMode: 'video', ytId: 'bNyUyrR0PHo', watchUrl: 'https://www.youtube.com/watch?v=bNyUyrR0PHo' },
-      { id: 'yt_alaraby', type: 'yt', cat: 'arab', name: 'العربي أخبار', short: 'العربي', group: 'أخبار عربية • 24 ساعة', ytMode: 'video', ytId: 'e2RgSa1Wt5o', watchUrl: 'https://www.youtube.com/watch?v=e2RgSa1Wt5o' },
-
-      // القرآن والحرمين
-      { id: 'yt_makkah', type: 'yt', cat: 'quran', name: 'القرآن الكريم (مكة)', short: 'مكة 🕋', group: 'الحرم المكي • 24 ساعة', ytMode: 'video', ytId: 'IsJTAdC3-Jw', watchUrl: 'https://www.youtube.com/watch?v=IsJTAdC3-Jw' },
-      { id: 'yt_madinah', type: 'yt', cat: 'quran', name: 'السنة النبوية (المدينة)', short: 'المدينة', group: 'المسجد النبوي • 24 ساعة', ytMode: 'video', ytId: '10aUPlTW8wQ', watchUrl: 'https://www.youtube.com/watch?v=10aUPlTW8wQ' }
+      { type: 'yt', cat: 'eg', name: 'إكسترا نيوز', short: 'eXtra', group: 'مصر • أخبار 24 ساعة', ytMode: 'channel', ytId: 'UCVzxmx0jaVj92JkFnJpadvg', watchUrl: 'https://www.youtube.com/channel/UCVzxmx0jaVj92JkFnJpadvg/live' },
+      { type: 'yt', cat: 'eg', name: 'القاهرة الإخبارية', short: 'القاهرة', group: 'مصر • أخبار 24 ساعة', ytMode: 'channel', ytId: 'UCktyejXTxWaKfrgp1Oq7CMQ', watchUrl: 'https://www.youtube.com/channel/UCktyejXTxWaKfrgp1Oq7CMQ/live' },
+      { type: 'yt', cat: 'eg', name: 'قناة الغد', short: 'الغد', group: 'مصر • أخبار 24 ساعة', ytMode: 'channel', ytId: 'UCH4UNKBHSNwstan99YDoCVg', watchUrl: 'https://www.youtube.com/channel/UCH4UNKBHSNwstan99YDoCVg/live' },
+      { type: 'yt', cat: 'eg', name: 'تلفزيون النهار لايف', short: 'النهار', group: 'مصر • منوعات وبرامج', ytMode: 'channel', ytId: 'UCzKamNFKCvzLOrqfBUAsD6Q', watchUrl: 'https://www.youtube.com/channel/UCzKamNFKCvzLOrqfBUAsD6Q/live' },
+      { type: 'yt', cat: 'eg', name: 'صدى البلد', short: 'البلد', group: 'مصر • برامج ومنوعات', ytMode: 'channel', ytId: 'UCnjNNx-gJM7IAaPsqJ2x5Vw', watchUrl: 'https://www.youtube.com/channel/UCnjNNx-gJM7IAaPsqJ2x5Vw/live' },
+      { type: 'yt', cat: 'eg', name: 'dmc لايف', short: 'dmc', group: 'مصر • منوعات وبرامج', ytMode: 'channel', ytId: 'UClWxVmz6anf2M58vK_LHZJg', watchUrl: 'https://www.youtube.com/channel/UClWxVmz6anf2M58vK_LHZJg/live' },
+      { type: 'yt', cat: 'eg', name: 'الفضائية المصرية', short: 'مصر', group: 'مصر • التلفزيون المصري', ytMode: 'channel', ytId: 'UC6P-ljgqUjv59Hzz1Fa2vXg', watchUrl: 'https://www.youtube.com/channel/UC6P-ljgqUjv59Hzz1Fa2vXg/live' },
+      { type: 'yt', cat: 'arab', name: 'قناة العربية', short: 'العربية', group: 'أخبار عربية • 24 ساعة', ytMode: 'video', ytId: 'n7eQejkXbnM', watchUrl: 'https://www.youtube.com/watch?v=n7eQejkXbnM' },
+      { type: 'yt', cat: 'arab', name: 'قناة الحدث', short: 'الحدث', group: 'أخبار عربية • 24 ساعة', ytMode: 'video', ytId: 'au8t81S0tag', watchUrl: 'https://www.youtube.com/watch?v=au8t81S0tag' },
+      { type: 'yt', cat: 'arab', name: 'سكاي نيوز عربية', short: 'SKY', group: 'أخبار عربية • 24 ساعة', ytMode: 'video', ytId: 'ppgTP8xQQsM', watchUrl: 'https://www.youtube.com/watch?v=ppgTP8xQQsM' },
+      { type: 'yt', cat: 'arab', name: 'قناة الجزيرة', short: 'الجزيرة', group: 'أخبار عربية • 24 ساعة', ytMode: 'video', ytId: 'bNyUyrR0PHo', watchUrl: 'https://www.youtube.com/watch?v=bNyUyrR0PHo' },
+      { type: 'yt', cat: 'arab', name: 'العربي أخبار', short: 'العربي', group: 'أخبار عربية • 24 ساعة', ytMode: 'video', ytId: 'e2RgSa1Wt5o', watchUrl: 'https://www.youtube.com/watch?v=e2RgSa1Wt5o' },
+      { type: 'yt', cat: 'quran', name: 'القرآن الكريم (مكة)', short: 'مكة 🕋', group: 'الحرم المكي • 24 ساعة', ytMode: 'video', ytId: 'IsJTAdC3-Jw', watchUrl: 'https://www.youtube.com/watch?v=IsJTAdC3-Jw' },
+      { type: 'yt', cat: 'quran', name: 'السنة النبوية (المدينة)', short: 'المدينة', group: 'المسجد النبوي • 24 ساعة', ytMode: 'video', ytId: '10aUPlTW8wQ', watchUrl: 'https://www.youtube.com/watch?v=10aUPlTW8wQ' }
     ];
 
     const YT_TABS = [
@@ -641,6 +861,7 @@
       { key: 'all', label: 'الكل' }
     ];
 
+    // 3. قوائم GitHub المجانية
     const TV_SOURCES = [
       { key: 'eg', label: 'مصر M3U', url: 'https://iptv-org.github.io/iptv/countries/eg.m3u' },
       { key: 'ara', label: 'كل العرب', url: 'https://iptv-org.github.io/iptv/languages/ara.m3u' },
@@ -648,6 +869,7 @@
       { key: 'news', label: 'أخبار', url: 'https://iptv-org.github.io/iptv/categories/news.m3u' }
     ];
 
+    // 4. راديو GitHub (Radio Browser)
     const RADIO_MIRRORS = [
       'https://de1.api.radio-browser.info',
       'https://fi1.api.radio-browser.info',
@@ -663,15 +885,17 @@
     const TV_LOGO = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="%23151c2c"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="%2306b6d4" font-size="22" font-family="sans-serif" font-weight="bold">TV</text></svg>';
     const RADIO_LOGO = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="%23151c2c"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="%23f59e0b" font-size="20" font-family="sans-serif" font-weight="bold">FM</text></svg>';
 
-    let currentMode = 'yt';
+    let currentMode = 'server';
     let allItems = [];
     let currentViewItems = [];
+    let serverAllChannels = [];
     let currentPlayingKey = '';
     let hls = null;
     let audioCtx = null;
 
     let customYtChannels = JSON.parse(localStorage.getItem('custom_yt_channels') || '[]');
-    let favorites = JSON.parse(localStorage.getItem('nilesat_all_favorites') || '[]');
+    let favorites = JSON.parse(localStorage.getItem('iptv_pro_favorites') || '[]');
+    let savedServer = JSON.parse(localStorage.getItem('iptv_pro_server') || 'null');
 
     const ytBox = document.getElementById('ytBox');
     const ytFrame = document.getElementById('ytFrame');
@@ -690,6 +914,10 @@
     const streamStatusEl = document.getElementById('streamStatus');
     const openExternalBtn = document.getElementById('openExternalBtn');
     const searchInput = document.getElementById('searchInput');
+    const serverPanel = document.getElementById('serverPanel');
+    const accountBar = document.getElementById('accountBar');
+    const accName = document.getElementById('accName');
+    const accExp = document.getElementById('accExp');
     const addYtBox = document.getElementById('addYtBox');
     const btnAddToggle = document.getElementById('btnAddToggle');
 
@@ -730,63 +958,170 @@
       return item.type === 'yt' ? (item.ytMode + '_' + item.ytId) : item.url;
     }
 
-    function toggleAddBox() {
+    function formatUnixDate(ts) {
+      if (!ts || ts === 'null') return 'مفتوح';
+      const d = new Date(Number(ts) * 1000);
+      if (isNaN(d.getTime())) return 'نشط';
+      const day = String(d.getDate()).padStart(2, '0');
+      const mon = String(d.getMonth() + 1).padStart(2, '0');
+      const yr = d.getFullYear();
+      return `${day}/${mon}/${yr}`;
+    }
+
+    // التبديل بين نموذج Xtream ونموذج M3U
+    function switchServerForm(type) {
       playClickSound();
-      addYtBox.classList.toggle('open');
+      document.getElementById('tabXtream').classList.toggle('active', type === 'xtream');
+      document.getElementById('tabM3U').classList.toggle('active', type === 'm3u');
+      document.getElementById('formXtream').style.display = type === 'xtream' ? 'flex' : 'none';
+      document.getElementById('formM3U').style.display = type === 'm3u' ? 'flex' : 'none';
     }
 
-    // استخراج معرف الفيديو أو القناة من رابط يوتيوب
-    function saveCustomYouTube() {
-      const name = document.getElementById('customName').value.trim();
-      const input = document.getElementById('customUrl').value.trim();
-      if (!name || !input) return alert('اكتب اسم القناة ورابط يوتيوب أولاً');
+    function toggleServerPanel() {
+      playClickSound();
+      serverPanel.classList.toggle('open');
+    }
 
-      let ytMode = 'video';
-      let ytId = '';
-      let watchUrl = input;
+    // تسجيل الدخول بـ Xtream Codes API
+    async function loginXtream(autoCreds = null) {
+      let host = autoCreds ? autoCreds.host : document.getElementById('xtHost').value.trim();
+      const user = autoCreds ? autoCreds.user : document.getElementById('xtUser').value.trim();
+      const pass = autoCreds ? autoCreds.pass : document.getElementById('xtPass').value.trim();
 
-      if (/^UC[\w-]{20,}$/.test(input)) {
-        ytMode = 'channel';
-        ytId = input;
-        watchUrl = `https://www.youtube.com/channel/${ytId}/live`;
-      } else if (input.includes('/channel/')) {
-        ytMode = 'channel';
-        ytId = input.split('/channel/')[1].split(/[/?#]/)[0];
-        watchUrl = `https://www.youtube.com/channel/${ytId}/live`;
-      } else {
-        const match = input.match(/(?:v=|youtu\.be\/|live\/|embed\/)([\w-]{11})/);
-        if (match) {
-          ytMode = 'video';
-          ytId = match[1];
-          watchUrl = `https://www.youtube.com/watch?v=${ytId}`;
-        } else {
-          return alert('الرابط غير صالح. ضع رابط فيديو بث مباشر من يوتيوب أو معرف قناة يبدأ بـ UC');
+      if (!host || !user || !pass) return alert('أدخل رابط السيرفر واسم المستخدم وكلمة المرور');
+      if (!/^https?:\/\//i.test(host)) host = 'http://' + host;
+      host = host.replace(/\/+$/, '');
+
+      grid.innerHTML = '<div class="loader">جاري الاتصال بسيرفر Xtream وجلب الباقات والقنوات...</div>';
+
+      try {
+        const baseApi = `${host}/player_api.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}`;
+        const authRes = await fetch(baseApi);
+        if (!authRes.ok) throw new Error('فشل الاتصال بالسيرفر');
+        const authData = await authRes.json();
+
+        if (!authData.user_info || authData.user_info.auth === 0) {
+          throw new Error('بيانات الدخول غير صحيحة أو الاشتراك منتهي');
         }
+
+        const [catRes, strRes] = await Promise.all([
+          fetch(baseApi + '&action=get_live_categories'),
+          fetch(baseApi + '&action=get_live_streams')
+        ]);
+
+        const categories = await catRes.json();
+        const streams = await strRes.json();
+
+        const catMap = {};
+        if (Array.isArray(categories)) {
+          categories.forEach(c => { catMap[String(c.category_id)] = c.category_name; });
+        }
+
+        serverAllChannels = (Array.isArray(streams) ? streams : []).map(s => ({
+          type: 'xtream',
+          name: s.name || 'قناة',
+          logo: s.stream_icon || '',
+          group: catMap[String(s.category_id)] || 'عام',
+          catId: String(s.category_id || ''),
+          url: `${host}/live/${encodeURIComponent(user)}/${encodeURIComponent(pass)}/${s.stream_id}.m3u8`
+        }));
+
+        // حفظ تلقائي للبيانات (Auto-login)
+        savedServer = {
+          mode: 'xtream',
+          host,
+          user,
+          pass,
+          exp: formatUnixDate(authData.user_info.exp_date)
+        };
+        localStorage.setItem('iptv_pro_server', JSON.stringify(savedServer));
+
+        accName.textContent = user;
+        accExp.textContent = savedServer.exp;
+        accountBar.classList.add('visible');
+        serverPanel.classList.remove('open');
+
+        buildServerCategoryTabs(serverAllChannels);
+      } catch (err) {
+        grid.innerHTML = `<div class="loader" style="color:#f87171;">${err.message || 'تعذر الاتصال بالسيرفر (تحقق من الرابط أو تفعيل HTTP في الـ APK).'}</div>`;
+        serverPanel.classList.add('open');
       }
-
-      const newCh = {
-        id: 'custom_' + Date.now(),
-        type: 'yt',
-        cat: 'eg',
-        name,
-        short: name.slice(0, 6),
-        group: 'قناة مضافة من يوتيوب',
-        ytMode,
-        ytId,
-        watchUrl
-      };
-
-      customYtChannels.unshift(newCh);
-      localStorage.setItem('custom_yt_channels', JSON.stringify(customYtChannels));
-      document.getElementById('customName').value = '';
-      document.getElementById('customUrl').value = '';
-      addYtBox.classList.remove('open');
-
-      switchMode('yt');
-      playItem(newCh);
     }
 
-    // التبديل بين الأقسام الأربعة
+    // تحميل رابط M3U خاص
+    async function loadCustomM3UUrl(autoUrl = null) {
+      const url = autoUrl || document.getElementById('m3uUrlInput').value.trim();
+      if (!url) return alert('أدخل رابط ملف M3U أولاً');
+
+      grid.innerHTML = '<div class="loader">جاري تحميل قائمة M3U الخاصة بك...</div>';
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('تعذر تحميل الرابط');
+        const text = await res.text();
+        serverAllChannels = parseM3U(text, 'xtream');
+
+        savedServer = { mode: 'm3u_url', url, exp: 'قائمة M3U' };
+        localStorage.setItem('iptv_pro_server', JSON.stringify(savedServer));
+
+        accName.textContent = 'رابط M3U خاص';
+        accExp.textContent = `${serverAllChannels.length} CH`;
+        accountBar.classList.add('visible');
+        serverPanel.classList.remove('open');
+
+        buildServerCategoryTabs(serverAllChannels);
+      } catch (err) {
+        grid.innerHTML = '<div class="loader" style="color:#f87171;">تعذر قراءة الرابط. يمكنك تحميل الملف ورفعه بزر "رفع ملف من الجهاز".</div>';
+      }
+    }
+
+    // قراءة ملف M3U محلي من جهاز المستخدم (يعمل بدون أي قيود CORS)
+    function loadCustomM3UFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        serverAllChannels = parseM3U(e.target.result, 'xtream');
+        accName.textContent = file.name.slice(0, 18);
+        accExp.textContent = `${serverAllChannels.length} CH`;
+        accountBar.classList.add('visible');
+        serverPanel.classList.remove('open');
+        buildServerCategoryTabs(serverAllChannels);
+      };
+      reader.readAsText(file);
+    }
+
+    function logoutServer() {
+      playClickSound();
+      localStorage.removeItem('iptv_pro_server');
+      savedServer = null;
+      serverAllChannels = [];
+      allItems = [];
+      currentViewItems = [];
+      accountBar.classList.remove('visible');
+      serverPanel.classList.add('open');
+      subTabs.innerHTML = '';
+      countEl.textContent = '0 CH';
+      grid.innerHTML = '<div class="loader" style="color:#94a3b8;">أدخل بيانات سيرفر Xtream أو رابط/ملف M3U بالأعلى لتشغيل كل الباقات بما فيها MBC.</div>';
+    }
+
+    function buildServerCategoryTabs(channels) {
+      const groups = [...new Set(channels.map(c => c.group || 'عام'))];
+      const tabs = [{ key: '__all__', label: `الكل (${channels.length})` }];
+      groups.slice(0, 40).forEach(g => tabs.push({ key: g, label: g }));
+
+      renderSubTabs(tabs, (tab) => {
+        searchInput.value = '';
+        allItems = tab.key === '__all__' ? channels : channels.filter(c => (c.group || 'عام') === tab.key);
+        currentViewItems = allItems;
+        renderItems(currentViewItems.slice(0, 300));
+      });
+
+      allItems = channels;
+      currentViewItems = channels;
+      renderItems(currentViewItems.slice(0, 300));
+    }
+
+    // التبديل بين الأقسام الرئيسية الـ 6
     function switchMode(mode) {
       playClickSound();
       currentMode = mode;
@@ -794,12 +1129,40 @@
       addYtBox.classList.remove('open');
       btnAddToggle.style.display = mode === 'yt' ? 'block' : 'none';
 
+      document.getElementById('btnModeServer').className = 'mode-btn' + (mode === 'server' ? ' active-server' : '');
+      document.getElementById('btnModeOfficial').className = 'mode-btn' + (mode === 'official' ? ' active-official' : '');
       document.getElementById('btnModeYT').className = 'mode-btn' + (mode === 'yt' ? ' active-yt' : '');
       document.getElementById('btnModeTV').className = 'mode-btn' + (mode === 'tv' ? ' active-tv' : '');
       document.getElementById('btnModeRadio').className = 'mode-btn' + (mode === 'radio' ? ' active-radio' : '');
       document.getElementById('btnModeFav').className = 'mode-btn' + (mode === 'fav' ? ' active-fav' : '');
 
-      if (mode === 'yt') {
+      if (mode !== 'server') {
+        serverPanel.classList.remove('open');
+        accountBar.classList.remove('visible');
+      }
+
+      if (mode === 'server') {
+        if (serverAllChannels.length > 0) {
+          accountBar.classList.add('visible');
+          buildServerCategoryTabs(serverAllChannels);
+        } else if (savedServer && savedServer.mode === 'xtream') {
+          document.getElementById('xtHost').value = savedServer.host;
+          document.getElementById('xtUser').value = savedServer.user;
+          document.getElementById('xtPass').value = savedServer.pass;
+          loginXtream(savedServer);
+        } else if (savedServer && savedServer.mode === 'm3u_url') {
+          document.getElementById('m3uUrlInput').value = savedServer.url;
+          loadCustomM3UUrl(savedServer.url);
+        } else {
+          subTabs.innerHTML = '';
+          serverPanel.classList.add('open');
+          countEl.textContent = '0 CH';
+          grid.innerHTML = '<div class="loader" style="color:#94a3b8;">أدخل بيانات سيرفر Xtream أو رابط/ملف M3U بالأعلى لتشغيل كل القنوات والباقات داخل التطبيق.</div>';
+        }
+      } else if (mode === 'official') {
+        renderSubTabs(OFFICIAL_TABS, (tab) => loadOfficialTab(tab.key));
+        loadOfficialTab('all');
+      } else if (mode === 'yt') {
         renderSubTabs(YT_TABS, (tab) => loadYouTubeTab(tab.key));
         loadYouTubeTab('eg');
       } else if (mode === 'tv') {
@@ -832,6 +1195,13 @@
       });
     }
 
+    function loadOfficialTab(catKey) {
+      searchInput.value = '';
+      allItems = catKey === 'all' ? OFFICIAL_PLATFORMS : OFFICIAL_PLATFORMS.filter(c => c.cat === catKey);
+      currentViewItems = allItems;
+      renderItems(currentViewItems);
+    }
+
     function loadYouTubeTab(catKey) {
       searchInput.value = '';
       const combined = [...customYtChannels, ...YT_CHANNELS];
@@ -840,7 +1210,60 @@
       renderItems(currentViewItems);
     }
 
-    function parseM3U(text) {
+    function toggleAddBox() {
+      playClickSound();
+      addYtBox.classList.toggle('open');
+    }
+
+    function saveCustomYouTube() {
+      const name = document.getElementById('customName').value.trim();
+      const input = document.getElementById('customUrl').value.trim();
+      if (!name || !input) return alert('اكتب اسم القناة ورابط يوتيوب أولاً');
+
+      let ytMode = 'video';
+      let ytId = '';
+      let watchUrl = input;
+
+      if (/^UC[\w-]{20,}$/.test(input)) {
+        ytMode = 'channel';
+        ytId = input;
+        watchUrl = `https://www.youtube.com/channel/${ytId}/live`;
+      } else if (input.includes('/channel/')) {
+        ytMode = 'channel';
+        ytId = input.split('/channel/')[1].split(/[/?#]/)[0];
+        watchUrl = `https://www.youtube.com/channel/${ytId}/live`;
+      } else {
+        const match = input.match(/(?:v=|youtu\.be\/|live\/|embed\/)([\w-]{11})/);
+        if (match) {
+          ytMode = 'video';
+          ytId = match[1];
+          watchUrl = `https://www.youtube.com/watch?v=${ytId}`;
+        } else {
+          return alert('الرابط غير صالح. ضع رابط بث يوتيوب أو معرف قناة يبدأ بـ UC');
+        }
+      }
+
+      const newCh = {
+        type: 'yt',
+        cat: 'eg',
+        name,
+        short: name.slice(0, 6),
+        group: 'قناة يوتيوب مضافة',
+        ytMode,
+        ytId,
+        watchUrl
+      };
+
+      customYtChannels.unshift(newCh);
+      localStorage.setItem('custom_yt_channels', JSON.stringify(customYtChannels));
+      document.getElementById('customName').value = '';
+      document.getElementById('customUrl').value = '';
+      addYtBox.classList.remove('open');
+      switchMode('yt');
+      playItem(newCh);
+    }
+
+    function parseM3U(text, forceType = 'tv') {
       const lines = text.split(/\r?\n/);
       const items = [];
       let current = null;
@@ -853,10 +1276,10 @@
           const nameParts = line.split(',');
           const name = nameParts.length > 1 ? nameParts.slice(1).join(',').trim() : 'قناة';
           current = {
-            type: 'tv',
+            type: forceType,
             name,
             logo: logoMatch ? logoMatch[1] : '',
-            group: groupMatch ? groupMatch[1] : 'IPTV'
+            group: groupMatch ? groupMatch[1] : 'عام'
           };
         } else if (line && !line.startsWith('#') && current) {
           current.url = line;
@@ -869,22 +1292,22 @@
 
     async function loadTV(source) {
       searchInput.value = '';
-      grid.innerHTML = '<div class="loader">جاري تحميل قنوات GitHub...</div>';
+      grid.innerHTML = '<div class="loader">جاري تحميل القنوات المجانية...</div>';
       try {
         const res = await fetch(source.url);
         if (!res.ok) throw new Error();
-        allItems = parseM3U(await res.text());
+        allItems = parseM3U(await res.text(), 'tv');
         currentViewItems = allItems;
         renderItems(currentViewItems);
       } catch (e) {
         grid.innerHTML = '<div class="loader" style="color:#f87171;">تعذر تحميل القائمة. تأكد من الإنترنت.</div>';
-        countEl.textContent = '0';
+        countEl.textContent = '0 CH';
       }
     }
 
     async function loadRadio(source) {
       searchInput.value = '';
-      grid.innerHTML = '<div class="loader" style="color:#f59e0b;">جاري تحميل محطات الراديو...</div>';
+      grid.innerHTML = '<div class="loader" style="color:#f59e0b;">جاري تحميل إذاعات الراديو...</div>';
       for (const mirror of RADIO_MIRRORS) {
         try {
           const res = await fetch(mirror + source.path);
@@ -905,7 +1328,7 @@
         } catch (e) {}
       }
       grid.innerHTML = '<div class="loader" style="color:#f87171;">تعذر الاتصال بسيرفر الراديو.</div>';
-      countEl.textContent = '0';
+      countEl.textContent = '0 FM';
     }
 
     function filterItems() {
@@ -913,62 +1336,85 @@
       currentViewItems = allItems.filter(item =>
         item.name.toLowerCase().includes(q) || (item.group || '').toLowerCase().includes(q)
       );
-      renderItems(currentViewItems);
+      renderItems(currentViewItems.slice(0, 300));
     }
 
     function toggleFavorite(e, item) {
       e.stopPropagation();
+      e.preventDefault();
       playClickSound();
       const key = getItemKey(item);
       const idx = favorites.findIndex(f => getItemKey(f) === key);
       if (idx > -1) favorites.splice(idx, 1);
       else favorites.push(item);
 
-      localStorage.setItem('nilesat_all_favorites', JSON.stringify(favorites));
+      localStorage.setItem('iptv_pro_favorites', JSON.stringify(favorites));
       if (currentMode === 'fav') {
         allItems = favorites;
         currentViewItems = favorites;
       }
-      renderItems(currentViewItems);
+      renderItems(currentViewItems.slice(0, 300));
     }
 
     function renderItems(list) {
+      const total = currentViewItems.length;
       const suffix = currentMode === 'radio' ? ' FM' : ' CH';
-      countEl.textContent = `${list.length}${suffix}`;
+      countEl.textContent = `${total}${suffix}`;
 
       if (list.length === 0) {
-        grid.innerHTML = '<div class="loader" style="color:#94a3b8;">لا توجد قنوات</div>';
+        grid.innerHTML = '<div class="loader" style="color:#94a3b8;">لا توجد نتائج</div>';
         return;
       }
 
       const fragment = document.createDocumentFragment();
+
+      if (currentMode === 'official') {
+        const banner = document.createElement('div');
+        banner.className = 'info-banner';
+        banner.textContent = 'القنوات الرسمية هنا تفتح مباشرة عبر منصتها الرسمية (مثل شاهد لبث باقة MBC مجاناً بدون تقطيع).';
+        fragment.appendChild(banner);
+      }
+
       list.forEach(item => {
         const key = getItemKey(item);
         const isFav = favorites.some(f => getItemKey(f) === key);
         const isPlaying = key === currentPlayingKey;
 
-        const card = document.createElement('div');
+        const card = document.createElement(item.type === 'official' ? 'a' : 'div');
         card.className = 'channel-card' +
           (isPlaying ? ' playing' : '') +
           (item.type === 'yt' ? ' is-yt' : '') +
-          (item.type === 'radio' ? ' is-radio' : '');
-        card.onclick = () => playItem(item);
+          (item.type === 'radio' ? ' is-radio' : '') +
+          (item.type === 'official' ? ' is-official' : '');
+
+        if (item.type === 'official') {
+          card.href = item.url;
+          card.target = '_blank';
+          card.rel = 'noopener noreferrer';
+          card.onclick = () => playClickSound();
+        } else {
+          card.onclick = () => playItem(item);
+        }
 
         const pill = document.createElement('span');
         pill.className = 'type-pill ' + item.type;
-        pill.textContent = item.type === 'yt' ? 'LIVE' : (item.type === 'radio' ? 'FM' : 'TV');
-
-        const favBtn = document.createElement('button');
-        favBtn.className = 'fav-btn' + (isFav ? ' is-fav' : '');
-        favBtn.textContent = isFav ? '★' : '☆';
-        favBtn.onclick = (e) => toggleFavorite(e, item);
-
+        pill.textContent = item.type === 'yt' ? 'YT' :
+          item.type === 'radio' ? 'FM' :
+          item.type === 'xtream' ? 'VIP' :
+          item.type === 'official' ? '↗' : 'TV';
         card.appendChild(pill);
-        card.appendChild(favBtn);
 
-        if (item.type === 'yt') {
+        if (item.type !== 'official') {
+          const favBtn = document.createElement('button');
+          favBtn.className = 'fav-btn' + (isFav ? ' is-fav' : '');
+          favBtn.textContent = isFav ? '★' : '☆';
+          favBtn.onclick = (e) => toggleFavorite(e, item);
+          card.appendChild(favBtn);
+        }
+
+        if (item.type === 'yt' || item.type === 'official') {
           const badge = document.createElement('div');
-          badge.className = 'yt-badge-icon';
+          badge.className = 'badge-icon' + (item.type === 'official' ? ' mbc-style' : '');
           badge.textContent = item.short || 'LIVE';
           card.appendChild(badge);
         } else {
@@ -1021,20 +1467,20 @@
       currentPlayingKey = getItemKey(item);
       nowPlayingEl.textContent = item.name;
       streamStatusEl.className = '';
-      renderItems(currentViewItems);
+      renderItems(currentViewItems.slice(0, 300));
 
       if (item.type === 'yt') {
         ytBox.style.display = 'block';
         videoBox.style.display = 'none';
         radioBox.style.display = 'none';
 
-        const embedUrl = item.ytMode === 'channel'
+        ytFrame.src = item.ytMode === 'channel'
           ? `https://www.youtube.com/embed/live_stream?channel=${item.ytId}&autoplay=1&rel=0`
           : `https://www.youtube.com/embed/${item.ytId}?autoplay=1&rel=0`;
 
-        ytFrame.src = embedUrl;
         streamStatusEl.textContent = 'يوتيوب مباشر';
         openExternalBtn.href = item.watchUrl;
+        openExternalBtn.textContent = 'فتح في يوتيوب ↗';
         openExternalBtn.style.display = 'inline-block';
 
       } else if (item.type === 'radio') {
@@ -1075,7 +1521,7 @@
           hls.on(Hls.Events.ERROR, (e, data) => {
             if (data.fatal) {
               streamStatusEl.className = 'status-error';
-              streamStatusEl.textContent = 'البث متوقف من المصدر';
+              streamStatusEl.textContent = 'البث متوقف أو محجوب';
             }
           });
         } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
@@ -1085,9 +1531,12 @@
       }
     }
 
-    // تشغيل افتراضي على قسم يوتيوب لايف (قنوات مصرية)
-    switchMode('yt');
-    playItem(YT_CHANNELS[0]);
+    // التشغيل الافتراضي: لو فيه سيرفر محفوظ يفتح عليه، وإلا يفتح على باقة MBC والرسمي
+    if (savedServer) {
+      switchMode('server');
+    } else {
+      switchMode('official');
+    }
   </script>
 </body>
 </html>
