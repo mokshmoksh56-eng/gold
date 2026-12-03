@@ -5,14 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#0b0f19">
   <title>IPTV Pro — تحكم كامل بالجودة</title>
-  
-  <!-- PWA + Background Support -->
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22IPTV%20Pro%22%2C%22short_name%22%3A%22IPTV%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0f19%22%2C%22theme_color%22%3A%22%230b0f19%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2527http%253A%2F%2Fwww.w3.org%2F2000%2Fsvg%2527%2520viewBox%253D%25270%25200%252064%252064%2527%253E%253Crect%2520width%253D%252764%2527%2520height%253D%252764%2527%2520rx%253D%252712%2527%2520fill%253D%2527%25230b0f19%2527%2F%253E%253Ctext%2520x%253D%252750%2525%2527%2520y%253D%252754%2525%2527%2520dominant-baseline%253D%2527middle%2527%2520text-anchor%253D%2527middle%2527%2520fill%253D%2527%2523f59e0b%2527%2520font-size%253D%252722%2527%2520font-family%253D%2527sans-serif%2527%2520font-weight%253D%2527bold%2527%253EIPTV%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="IPTV Pro">
-  
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     :root {
@@ -43,6 +35,7 @@
       flex-direction: column;
     }
 
+    /* الهيدر */
     header {
       background: linear-gradient(135deg, #111827, #1e1b2e);
       padding: 12px 16px;
@@ -88,6 +81,7 @@
       border: 1px solid rgba(245, 158, 11, 0.5);
     }
 
+    /* منطقة المشغل الموحدة */
     .player-wrapper {
       position: sticky;
       top: 0;
@@ -118,6 +112,7 @@
     #ytBox { display: none; }
     #videoBox { display: block; }
 
+    /* مشغل الراديو */
     .radio-container {
       display: none;
       flex-direction: column;
@@ -203,6 +198,7 @@
       border-radius: 10px;
     }
 
+    /* واجهة المنبه */
     .alarm-box {
       display: flex;
       align-items: center;
@@ -255,7 +251,6 @@
       color: var(--turquoise);
       border-top: 1px solid #1e293b;
       gap: 8px;
-      flex-wrap: wrap;
     }
 
     #nowPlaying {
@@ -285,6 +280,7 @@
 
     .status-error { color: #f87171; }
 
+    /* شريط اختيار الجودة */
     .quality-bar {
       display: none;
       align-items: center;
@@ -346,6 +342,7 @@
       border-color: rgba(6, 182, 212, 0.35);
     }
 
+    /* أدوات التحكم والتبديل */
     .controls {
       padding: 12px 16px 6px;
       display: flex;
@@ -387,6 +384,7 @@
     .mode-btn.active-radio { background: linear-gradient(135deg, var(--burgundy), #be123c); color: #fff; border-color: #e11d48; box-shadow: 0 4px 0 #881337; }
     .mode-btn.active-fav { background: linear-gradient(135deg, #eab308, #a16207); color: #0b0f19; border-color: #facc15; box-shadow: 0 4px 0 #713f12; }
 
+    /* لوحة سيرفري */
     .server-panel {
       display: none;
       background: #111827;
@@ -609,6 +607,7 @@
       outline: none;
     }
 
+    /* شبكة القنوات */
     .channels-grid {
       padding: 8px 16px 36px;
       display: grid;
@@ -761,27 +760,6 @@
       color: #a7f3d0;
       line-height: 1.5;
     }
-
-    /* زر وضع الخلفية */
-    #bgPlayBtn {
-      background: #1e293b;
-      border: 1px solid #06b6d4;
-      color: #06b6d4;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: all 0.2s;
-      white-space: nowrap;
-    }
-    #bgPlayBtn:active { transform: scale(0.95); }
-    #bgPlayBtn.active {
-      background: #10b981;
-      color: #fff;
-      border-color: #10b981;
-      box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
-    }
   </style>
 </head>
 <body>
@@ -791,10 +769,7 @@
       <span class="live-dot"></span>
       <span>IPTV Pro — مباشر وراديو</span>
     </div>
-    <div style="display:flex; gap:6px; align-items:center;">
-      <button id="bgPlayBtn" onclick="toggleBackgroundPlay()" title="تشغيل في الخلفية">⬇️ خلفية</button>
-      <div class="counter-badge" id="channelCount">0</div>
-    </div>
+    <div class="counter-badge" id="channelCount">0</div>
   </header>
 
   <div class="player-wrapper">
@@ -815,6 +790,7 @@
       </div>
       <audio id="audioPlayer" controls></audio>
       
+      <!-- واجهة المنبه -->
       <div class="alarm-box">
         <span style="font-size: 0.8rem; font-weight: bold; color: #94a3b8;">⏰ المنبه:</span>
         <input type="time" id="alarmTimeInput">
@@ -1057,6 +1033,7 @@ http://hamid-anisfm.ddns.net/beIN9/mpegts`;
 
     radioArt.src = RADIO_LOGO;
 
+    // استرجاع آخر إذاعة
     if (lastPlayedRadio) {
       radioTitle.textContent = lastPlayedRadio.name;
       radioSub.textContent = lastPlayedRadio.group || 'LIVE FM';
@@ -1096,6 +1073,7 @@ http://hamid-anisfm.ddns.net/beIN9/mpegts`;
       } catch (e) {}
     }
 
+    // وظائف المنبه
     function setAlarm() {
       const timeVal = document.getElementById('alarmTimeInput').value;
       if (!timeVal) return alert('يرجى تحديد وقت للمنبه أولاً');
@@ -1107,7 +1085,7 @@ http://hamid-anisfm.ddns.net/beIN9/mpegts`;
       alarmTime.setHours(hours, minutes, 0, 0);
       
       if (alarmTime <= now) {
-        alarmTime.setDate(alarmTime.getDate() + 1);
+        alarmTime.setDate(alarmTime.getDate() + 1); // ضبط المنبه لليوم التالي
       }
       
       const timeDiff = alarmTime.getTime() - now.getTime();
@@ -1134,6 +1112,7 @@ http://hamid-anisfm.ddns.net/beIN9/mpegts`;
       document.getElementById('alarmStatus').textContent = 'المنبه يعمل! 🔔';
       document.getElementById('alarmStatus').style.color = '#ef4444';
       
+      // تشغيل آخر إذاعة، أو تشغيل إذاعة القرآن افتراضياً
       if (lastPlayedRadio) {
         playItem(lastPlayedRadio);
       } else {
@@ -1776,14 +1755,6 @@ http://hamid-anisfm.ddns.net/beIN9/mpegts`;
       openExternalBtn.style.display = 'none';
       qualityBar.style.display = 'none';
       qualityPills.innerHTML = '';
-
-      stopTitleMarquee();
-      if ('mediaSession' in navigator) {
-        navigator.mediaSession.metadata = null;
-        navigator.mediaSession.playbackState = 'none';
-      }
-      const vlcBtn = document.getElementById('vlcBtn');
-      if (vlcBtn) vlcBtn.remove();
     }
 
     function playItem(item) {
@@ -1794,13 +1765,6 @@ http://hamid-anisfm.ddns.net/beIN9/mpegts`;
       nowPlayingEl.textContent = item.name;
       streamStatusEl.className = '';
       renderItems(currentViewItems.slice(0, 150));
-
-      setupMediaSession(item);
-      addExternalPlayerBtn(item);
-      if (backgroundMode) {
-        requestWakeLock();
-        startTitleMarquee(item.name);
-      }
 
       if (item.type === 'yt') {
         ytBox.style.display = 'block';
@@ -1827,6 +1791,7 @@ http://hamid-anisfm.ddns.net/beIN9/mpegts`;
         radioArt.onerror = () => { radioArt.src = RADIO_LOGO; };
         streamStatusEl.textContent = 'جاري الاتصال...';
 
+        // حفظ آخر إذاعة في الذاكرة
         localStorage.setItem('last_radio_station', JSON.stringify(item));
         lastPlayedRadio = item;
 
@@ -1863,14 +1828,6 @@ http://hamid-anisfm.ddns.net/beIN9/mpegts`;
           hls.on(Hls.Events.MANIFEST_PARSED, (event, data) => {
             setupQualitySelector(data.levels || hls.levels);
             video.play().catch(() => {});
-
-            if (backgroundMode) {
-              video.addEventListener('pause', function restartIfHidden() {
-                if (backgroundMode && document.hidden && video.src && !video.ended) {
-                  setTimeout(() => video.play().catch(() => {}), 200);
-                }
-              });
-            }
           });
 
           hls.on(Hls.Events.LEVEL_SWITCHED, (event, data) => {
@@ -1893,228 +1850,6 @@ http://hamid-anisfm.ddns.net/beIN9/mpegts`;
         }
       }
     }
-
-    /* ============================================================
-       نظام التشغيل في الخلفية (Background Playback System)
-       ============================================================ */
-
-    let wakeLock = null;
-    let backgroundMode = false;
-    let bgAudioCtx = null;
-    let bgSilentSource = null;
-    let originalTitle = document.title;
-    let titleMarqueeInterval = null;
-
-    async function requestWakeLock() {
-      try {
-        if ('wakeLock' in navigator) {
-          wakeLock = await navigator.wakeLock.request('screen');
-          wakeLock.addEventListener('release', () => {
-            console.log('Wake Lock released');
-          });
-        }
-      } catch (e) { console.warn('WakeLock:', e); }
-    }
-
-    async function releaseWakeLock() {
-      try {
-        if (wakeLock) { await wakeLock.release(); wakeLock = null; }
-      } catch (e) {}
-    }
-
-    document.addEventListener('visibilitychange', async () => {
-      if (document.visibilityState === 'visible') {
-        if ((!video.paused && video.src) || (!audio.paused && audio.src)) {
-          await requestWakeLock();
-        }
-        if (backgroundMode) {
-          if (audio.src && audio.paused) audio.play().catch(() => {});
-          if (video.src && video.paused) video.play().catch(() => {});
-        }
-      } else {
-        if (backgroundMode) {
-          console.log('🌙 App in background — media kept alive');
-        }
-      }
-    });
-
-    function setupMediaSession(item) {
-      if (!('mediaSession' in navigator)) return;
-
-      const isRadio = item.type === 'radio';
-      const artworkUrl = item.logo || RADIO_LOGO;
-
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: item.name || 'IPTV Pro',
-        artist: item.group || (isRadio ? 'راديو مباشر' : 'بث مباشر'),
-        album: 'IPTV Pro — مباشر',
-        artwork: [
-          { src: artworkUrl, sizes: '96x96', type: 'image/png' },
-          { src: artworkUrl, sizes: '128x128', type: 'image/png' },
-          { src: artworkUrl, sizes: '192x192', type: 'image/png' },
-          { src: artworkUrl, sizes: '256x256', type: 'image/png' },
-          { src: artworkUrl, sizes: '384x384', type: 'image/png' },
-          { src: artworkUrl, sizes: '512x512', type: 'image/png' }
-        ]
-      });
-
-      const mediaEl = isRadio ? audio : video;
-
-      navigator.mediaSession.setActionHandler('play', () => {
-        mediaEl.play().catch(() => {});
-      });
-      navigator.mediaSession.setActionHandler('pause', () => {
-        mediaEl.pause();
-      });
-      navigator.mediaSession.setActionHandler('stop', () => {
-        stopAllMedia();
-      });
-      navigator.mediaSession.setActionHandler('seekbackward', () => {
-        mediaEl.currentTime = Math.max(0, mediaEl.currentTime - 10);
-      });
-      navigator.mediaSession.setActionHandler('seekforward', () => {
-        mediaEl.currentTime = Math.min(mediaEl.duration || 0, mediaEl.currentTime + 10);
-      });
-
-      navigator.mediaSession.playbackState = 'playing';
-    }
-
-    function startSilentAudioLoop() {
-      try {
-        if (!bgAudioCtx) {
-          bgAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (bgAudioCtx.state === 'suspended') bgAudioCtx.resume();
-
-        const osc = bgAudioCtx.createOscillator();
-        const gain = bgAudioCtx.createGain();
-        gain.gain.value = 0.0001;
-        osc.frequency.value = 20;
-        osc.connect(gain);
-        gain.connect(bgAudioCtx.destination);
-        osc.start();
-        bgSilentSource = osc;
-        console.log('🔇 Silent audio loop started');
-      } catch (e) { console.warn('Silent loop:', e); }
-    }
-
-    function stopSilentAudioLoop() {
-      try {
-        if (bgSilentSource) { bgSilentSource.stop(); bgSilentSource = null; }
-        if (bgAudioCtx) { bgAudioCtx.close(); bgAudioCtx = null; }
-        console.log('🔇 Silent audio loop stopped');
-      } catch (e) {}
-    }
-
-    function startTitleMarquee(name) {
-      stopTitleMarquee();
-      let pos = 0;
-      titleMarqueeInterval = setInterval(() => {
-        const text = '▶ ' + name + ' • IPTV Pro';
-        pos = (pos + 1) % text.length;
-        document.title = text.slice(pos) + ' ' + text.slice(0, pos);
-      }, 300);
-    }
-
-    function stopTitleMarquee() {
-      if (titleMarqueeInterval) {
-        clearInterval(titleMarqueeInterval);
-        titleMarqueeInterval = null;
-        document.title = originalTitle;
-      }
-    }
-
-    function toggleBackgroundPlay() {
-      playClickSound();
-      backgroundMode = !backgroundMode;
-      const btn = document.getElementById('bgPlayBtn');
-
-      if (backgroundMode) {
-        btn.classList.add('active');
-        btn.textContent = '✅ خلفية';
-
-        requestWakeLock();
-        startSilentAudioLoop();
-        if (currentPlayingKey && nowPlayingEl.textContent) {
-          startTitleMarquee(nowPlayingEl.textContent);
-        }
-
-        if (audio.src) audio.play().catch(() => {});
-        if (video.src) video.play().catch(() => {});
-
-        showToast('✅ وضع الخلفية مُفعّل — التشغيل سيستمر');
-      } else {
-        btn.classList.remove('active');
-        btn.textContent = '⬇️ خلفية';
-
-        releaseWakeLock();
-        stopSilentAudioLoop();
-        stopTitleMarquee();
-
-        showToast('⏹️ وضع الخلفية متوقف');
-      }
-    }
-
-    function showToast(msg, duration = 2500) {
-      let toast = document.getElementById('bgToast');
-      if (!toast) {
-        toast = document.createElement('div');
-        toast.id = 'bgToast';
-        toast.style.cssText = `
-          position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-          background: #1e293b; color: #f8fafc; padding: 10px 20px;
-          border-radius: 12px; font-weight: 800; font-size: 0.85rem;
-          box-shadow: 0 8px 30px rgba(0,0,0,0.6); border: 1px solid #06b6d4;
-          z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none;
-          white-space: nowrap; max-width: 90vw;
-        `;
-        document.body.appendChild(toast);
-      }
-      toast.textContent = msg;
-      toast.style.opacity = '1';
-      clearTimeout(toast._timer);
-      toast._timer = setTimeout(() => { toast.style.opacity = '0'; }, duration);
-    }
-
-    function addExternalPlayerBtn(item) {
-      const existing = document.getElementById('vlcBtn');
-      if (existing) existing.remove();
-      
-      if (!item || !item.url || item.type === 'yt' || item.type === 'official') return;
-      
-      const btn = document.createElement('a');
-      btn.id = 'vlcBtn';
-      btn.href = item.url;
-      btn.target = '_blank';
-      btn.rel = 'noopener';
-      btn.textContent = '🎬 فتح في مشغل خارجي';
-      btn.style.cssText = `
-        display: inline-block; background: linear-gradient(135deg, #f59e0b, #d97706);
-        color: #0b0f19; padding: 4px 12px; border-radius: 10px; font-weight: 900;
-        font-size: 0.75rem; text-decoration: none; box-shadow: 0 3px 0 #92400e;
-        margin-right: 6px;
-      `;
-      
-      const statusBar = document.querySelector('.status-right');
-      if (statusBar) {
-        statusBar.insertBefore(btn, statusBar.firstChild);
-      }
-    }
-
-    if ('serviceWorker' in navigator) {
-      const swCode = `
-        self.addEventListener('install', e => self.skipWaiting());
-        self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-        self.addEventListener('fetch', e => {
-          e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-        });
-      `;
-      const blob = new Blob([swCode], { type: 'application/javascript' });
-      const swUrl = URL.createObjectURL(blob);
-      navigator.serviceWorker.register(swUrl).catch(() => {});
-    }
-
-    console.log('✅ Background Playback System loaded');
 
     if (savedServer) {
       switchMode('server');
