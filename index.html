@@ -3,29 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>بيتكوين | من أعلى سعر لأقل سعر بدون زيادات</title>
+  <title>بيتكوين | شارت موحد + رسم خط من نقطة لنقطة</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #060a12;
-      --card: rgba(13, 20, 36, 0.94);
-      --border: rgba(255, 255, 255, 0.09);
+      --card: rgba(13, 20, 36, 0.96);
+      --border: rgba(255, 255, 255, 0.12);
       --text: #f8fafc;
-      --muted: #94a3b8;
+      --muted: #cbd5e1;
       --accent: #f7931a;
       --green: #10b981;
       --red: #ef4444;
       --blue: #38bdf8;
+      --purple: #c084fc;
+      --gold: #fbbf24;
     }
 
     body.light {
       --bg: #edf1f7;
       --card: #ffffff;
-      --border: rgba(15, 23, 42, 0.12);
+      --border: rgba(15, 23, 42, 0.16);
       --text: #0f172a;
-      --muted: #475569;
+      --muted: #334155;
+      --purple: #7c3aed;
+      --gold: #b45309;
     }
 
     * {
@@ -50,12 +54,11 @@
       flex-direction: column;
     }
 
-    /* شريط علوي واحد مضغوط بدون زيادات لتكبير مساحة الرسم */
     header {
       flex-shrink: 0;
       background: var(--card);
       border-bottom: 1px solid var(--border);
-      padding: 6px 10px;
+      padding: 8px 12px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -67,114 +70,158 @@
     .left-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
     .btc-badge {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      background: rgba(247, 147, 26, 0.12);
-      border: 1px solid rgba(247, 147, 26, 0.35);
-      padding: 3px 9px;
-      border-radius: 9px;
+      gap: 9px;
+      background: rgba(247, 147, 26, 0.14);
+      border: 1px solid rgba(247, 147, 26, 0.45);
+      padding: 4px 12px;
+      border-radius: 10px;
     }
 
     .btc-sym {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
       background: linear-gradient(135deg, #f7931a, #d97706);
       display: grid;
       place-items: center;
       font-weight: 900;
-      font-size: 14px;
+      font-size: 18px;
       color: #fff;
     }
 
     #livePrice {
-      font-size: 16px;
+      font-size: 23px;
       font-weight: 900;
       direction: ltr;
       font-variant-numeric: tabular-nums;
+      letter-spacing: 0.3px;
     }
 
     #liveChange {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 7px;
       direction: ltr;
     }
 
-    .up { color: var(--green); background: rgba(16, 185, 129, 0.16); }
-    .down { color: var(--red); background: rgba(239, 68, 68, 0.16); }
+    .up { color: var(--green); background: rgba(16, 185, 129, 0.18); }
+    .down { color: var(--red); background: rgba(239, 68, 68, 0.18); }
 
     .ohlc-pills {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       flex-wrap: wrap;
-      font-size: 11px;
+      font-size: 14.5px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
     }
 
     .pill {
-      padding: 2px 7px;
-      border-radius: 6px;
+      padding: 3px 10px;
+      border-radius: 8px;
       border: 1px solid transparent;
       white-space: nowrap;
     }
 
-    .p-high  { color: #10b981; background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.3); }
-    .p-open  { color: #f7931a; background: rgba(247, 147, 26, 0.12); border-color: rgba(247, 147, 26, 0.3); }
-    .p-close { color: #38bdf8; background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.3); }
-    .p-low   { color: #ef4444; background: rgba(239, 68, 68, 0.12);  border-color: rgba(239, 68, 68, 0.3); }
+    .p-high  { color: #10b981; background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.35); }
+    .p-open  { color: #f7931a; background: rgba(247, 147, 26, 0.14); border-color: rgba(247, 147, 26, 0.35); }
+    .p-close { color: #38bdf8; background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.35); }
+    .p-low   { color: #ef4444; background: rgba(239, 68, 68, 0.14);  border-color: rgba(239, 68, 68, 0.35); }
 
     .controls {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     select, button {
-      background: rgba(148, 163, 184, 0.12);
+      background: rgba(148, 163, 184, 0.15);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 4px 8px;
-      border-radius: 8px;
-      font-size: 11.5px;
-      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 800;
       cursor: pointer;
+      transition: all 0.2s ease;
     }
 
     select option {
       background: #0f172a;
       color: #fff;
+      font-size: 14px;
     }
 
     button:hover, select:hover {
       border-color: var(--accent);
     }
 
+    #levelsSelect {
+      border-color: rgba(251, 191, 36, 0.55);
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.12);
+    }
+
+    #btnDraw.draw-on {
+      background: linear-gradient(135deg, #f7931a, #ea580c);
+      border-color: #fde047;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(247, 147, 26, 0.55);
+    }
+
+    #btnAlert.alert-on {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.22));
+      border-color: #10b981;
+      color: #34d399;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.28);
+    }
+
+    body.light #btnAlert.alert-on { color: #047857; }
+
+    #btnFont.xlarge-on {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+
+    .danger-btn {
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    body.light .danger-btn { color: #dc2626; }
+
     .clock {
-      font-size: 11px;
+      font-size: 14px;
       color: var(--muted);
-      font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 7px;
-      background: rgba(148, 163, 184, 0.1);
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.14);
       font-variant-numeric: tabular-nums;
     }
 
-    /* لوحة الرسم تملأ باقي الشاشة بالكامل بدون أي هوامش مهدرة */
+    body.font-xlarge #livePrice { font-size: 27px; }
+    body.font-xlarge #liveChange { font-size: 17px; }
+    body.font-xlarge .ohlc-pills { font-size: 16.5px; }
+    body.font-xlarge select,
+    body.font-xlarge button,
+    body.font-xlarge .clock { font-size: 15.5px; }
+
     main {
       flex: 1;
       min-height: 0;
-      padding: 4px;
+      padding: 5px;
       display: flex;
     }
 
@@ -182,10 +229,77 @@
       flex: 1;
       position: relative;
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      border: 2px solid var(--border);
+      border-radius: 13px;
       overflow: hidden;
       min-height: 0;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .board.drawing-active {
+      border-color: rgba(247, 147, 26, 0.75);
+    }
+
+    @keyframes flashGreen {
+      0%, 100% { border-color: #10b981; box-shadow: inset 0 0 38px rgba(16, 185, 129, 0.55), 0 0 22px rgba(16, 185, 129, 0.6); }
+      50%      { border-color: rgba(16, 185, 129, 0.2); box-shadow: none; }
+    }
+    @keyframes flashRed {
+      0%, 100% { border-color: #ef4444; box-shadow: inset 0 0 38px rgba(239, 68, 68, 0.55), 0 0 22px rgba(239, 68, 68, 0.6); }
+      50%      { border-color: rgba(239, 68, 68, 0.2); box-shadow: none; }
+    }
+    @keyframes flashGold {
+      0%, 100% { border-color: #fbbf24; box-shadow: inset 0 0 38px rgba(251, 191, 36, 0.55), 0 0 22px rgba(251, 191, 36, 0.6); }
+      50%      { border-color: rgba(251, 191, 36, 0.2); box-shadow: none; }
+    }
+
+    .board.flash-green { animation: flashGreen 0.65s ease-in-out 5; }
+    .board.flash-red   { animation: flashRed 0.65s ease-in-out 5; }
+    .board.flash-gold  { animation: flashGold 0.65s ease-in-out 5; }
+
+    #alertBanner {
+      position: absolute;
+      top: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+      cursor: pointer;
+      white-space: nowrap;
+      max-width: 94%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #alertBanner.type-green { background: linear-gradient(135deg, #059669, #10b981); border: 2px solid #a7f3d0; }
+    #alertBanner.type-red   { background: linear-gradient(135deg, #dc2626, #ef4444); border: 2px solid #fecaca; }
+    #alertBanner.type-gold  { background: linear-gradient(135deg, #d97706, #f59e0b); border: 2px solid #fef08a; color: #111827; }
+
+    /* تلميح سريع أسفل الشارت أثناء تفعيل وضع الرسم */
+    #drawHint {
+      position: absolute;
+      bottom: 42px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      display: none;
+      background: rgba(247, 147, 26, 0.94);
+      color: #111827;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 5px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      white-space: nowrap;
     }
 
     #chartCanvas {
@@ -201,9 +315,9 @@
       inset: 0;
       display: grid;
       place-items: center;
-      background: rgba(6, 10, 18, 0.78);
-      font-size: 13px;
-      font-weight: 800;
+      background: rgba(6, 10, 18, 0.82);
+      font-size: 17px;
+      font-weight: 900;
       color: var(--accent);
       z-index: 10;
     }
@@ -212,55 +326,59 @@
       position: absolute;
       pointer-events: none;
       display: none;
-      z-index: 15;
-      min-width: 195px;
-      background: rgba(8, 13, 24, 0.95);
-      border: 1px solid rgba(247, 147, 26, 0.55);
-      border-radius: 10px;
-      padding: 7px 9px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
-      font-size: 11px;
+      z-index: 18;
+      min-width: 248px;
+      background: rgba(8, 13, 24, 0.96);
+      border: 2px solid rgba(247, 147, 26, 0.7);
+      border-radius: 12px;
+      padding: 10px 13px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.78);
+      font-size: 14.5px;
       color: #f8fafc;
     }
 
     body.light #tooltip {
-      background: rgba(255, 255, 255, 0.97);
+      background: rgba(255, 255, 255, 0.98);
       color: #0f172a;
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.2);
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.25);
     }
 
     .tt-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      padding-bottom: 4px;
-      margin-bottom: 4px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-      font-weight: 800;
+      gap: 10px;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+      font-weight: 900;
+      font-size: 15px;
     }
 
     .tt-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 2px 10px;
-      font-weight: 700;
+      gap: 4px 14px;
+      font-weight: 800;
       font-variant-numeric: tabular-nums;
     }
 
     .tt-row {
       display: flex;
       justify-content: space-between;
-      gap: 5px;
+      gap: 6px;
     }
 
-    @media (max-width: 720px) {
-      header { padding: 5px 6px; gap: 5px; }
-      #livePrice { font-size: 14px; }
-      .ohlc-pills { font-size: 10px; gap: 3px; }
-      .pill { padding: 1px 5px; }
-      select, button { font-size: 10.5px; padding: 3px 6px; }
-      main { padding: 2px; }
+    @media (max-width: 760px) {
+      header { padding: 6px 8px; gap: 6px; }
+      #livePrice { font-size: 19px; }
+      #liveChange { font-size: 13px; }
+      .ohlc-pills { font-size: 12.5px; gap: 4px; }
+      .pill { padding: 2px 7px; }
+      select, button, .clock { font-size: 12.5px; padding: 4px 8px; }
+      #alertBanner { font-size: 13.5px; padding: 8px 12px; }
+      #drawHint { font-size: 12px; padding: 4px 12px; }
+      main { padding: 3px; }
     }
   </style>
 </head>
@@ -283,6 +401,10 @@
     </div>
 
     <div class="controls">
+      <button id="btnDraw" onclick="toggleDrawMode()">رسم خط ✏️</button>
+      <button id="btnUndo" onclick="undoLastLine()" title="حذف آخر خط" style="display:none;">تراجع ↩</button>
+      <button id="btnClear" class="danger-btn" onclick="clearAllLines()" title="مسح جميع الخطوط" style="display:none;">مسح الخطوط 🗑️</button>
+
       <select id="sourceSelect" title="مصدر السعر">
         <option value="okx_spot">OKX سبوت</option>
         <option value="okx_swap">OKX فيوتشر</option>
@@ -290,10 +412,18 @@
       </select>
 
       <select id="modeSelect" title="نطاق الشمعات">
-        <option value="pure_month">الشهر الصافي (بدون زيادات)</option>
-        <option value="fixed_short">مختصر (1 / 4 / 7 / 6 / 24)</option>
+        <option value="pure_month">الشهر الصافي</option>
+        <option value="fixed_short">مختصر (1/4/7/6/24)</option>
       </select>
 
+      <select id="levelsSelect" title="خطوط النسب">
+        <option value="fib">فيبوناتشي</option>
+        <option value="quarters">الأرباع 25/50/75</option>
+        <option value="none">بدون نسب</option>
+      </select>
+
+      <button id="btnAlert" onclick="toggleAlert()">التنبيه: متوقف 🔕</button>
+      <button id="btnFont" onclick="toggleFontSize()">الخط: كبير +</button>
       <button onclick="refreshAll(true)">تحديث ↻</button>
       <button id="btnTheme" onclick="toggleTheme()">داكن</button>
       <span id="clock" class="clock">--:-- --</span>
@@ -303,51 +433,175 @@
   <main>
     <div class="board" id="board">
       <canvas id="chartCanvas"></canvas>
-      <div id="loader">جاري ضبط الشمعات من أعلى سعر لأقل سعر...</div>
+      <div id="alertBanner" onclick="hideAlertBanner()" title="اضغط للإخفاء"></div>
+      <div id="drawHint">اضغط واسحب من نقطة لنقطة — أو اضغط النقطة الأولى ثم الثانية</div>
+      <div id="loader">جاري تحميل الشمعات...</div>
       <div id="tooltip"></div>
     </div>
   </main>
 
   <script>
     const timeframes = [
-      { id: 'tf_1M', label: 'الشهري',  shortLabel: '1M', shortCount: 1,  weight: 0.10, okxBar: '1Mutc', okxFallback: '1M', binanceBar: '1M', isMaster: true },
+      { id: 'tf_1M', label: 'الشهري',  shortLabel: '1M', shortCount: 1,  weight: 0.11, okxBar: '1Mutc', okxFallback: '1M', binanceBar: '1M', isMaster: true },
       { id: 'tf_1W', label: 'الأسبوعي', shortLabel: '1W', shortCount: 4,  weight: 0.14, okxBar: '1Wutc', okxFallback: '1W', binanceBar: '1w' },
       { id: 'tf_1D', label: 'اليومي',  shortLabel: '1D', shortCount: 7,  weight: 0.19, okxBar: '1Dutc', okxFallback: '1D', binanceBar: '1d' },
       { id: 'tf_4H', label: '4 ساعات', shortLabel: '4H', shortCount: 6,  weight: 0.25, okxBar: '4H',    okxFallback: '4H', binanceBar: '4h' },
-      { id: 'tf_1H', label: 'الساعة',  shortLabel: '1H', shortCount: 24, weight: 0.32, okxBar: '1H',    okxFallback: '1H', binanceBar: '1h' }
+      { id: 'tf_1H', label: 'الساعة',  shortLabel: '1H', shortCount: 24, weight: 0.31, okxBar: '1H',    okxFallback: '1H', binanceBar: '1h' }
     ];
 
     const state = {
-      source: localStorage.getItem('btc_exact_v3_source') || 'okx_spot',
-      theme: localStorage.getItem('btc_exact_v3_theme') || 'dark',
-      mode: localStorage.getItem('btc_exact_v3_mode') || 'pure_month'
+      source: localStorage.getItem('btc_v7_source') || 'okx_spot',
+      theme: localStorage.getItem('btc_v7_theme') || 'dark',
+      mode: localStorage.getItem('btc_v7_mode') || 'pure_month',
+      levelsMode: localStorage.getItem('btc_v7_levels') || 'fib',
+      alertEnabled: localStorage.getItem('btc_v7_alert') === 'true',
+      fontSize: localStorage.getItem('btc_v7_font') || 'large',
+      drawMode: false
     };
+
+    // تحميل الخطوط المرسومة المحفوظة
+    let drawnLines = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem('btc_v7_lines') || '[]');
+      if (Array.isArray(saved)) drawnLines = saved;
+    } catch (e) { drawnLines = []; }
+
+    // حالة الرسم والتحريك التفاعلي للخط من نقطة لنقطة
+    let draftLine = null;       // { p1: {xNorm, price}, p2: {xNorm, price}, startX, startY, dragged }
+    let activeDrag = null;      // { lineIndex, target: 'p1'|'p2'|'line', startX, startY, origP1, origP2 }
+    let activePointerId = null;
 
     const dataStore = {};
     let monthlyCandle = null;
     let layoutZones = [];
-    let currentScale = { minP: 0, maxP: 1, plotTop: 0, plotBottom: 1, plotW: 1, axisW: 82 };
+    let currentScale = { minP: 0, maxP: 1, plotTop: 0, plotBottom: 1, plotW: 1, axisW: 118 };
     let hoverPos = null;
+
+    let audioCtx = null;
+    let prevLivePrice = null;
+    let alertBannerTimer = null;
+    const alertCooldowns = {};
 
     const canvas = document.getElementById('chartCanvas');
     const ctx = canvas.getContext('2d');
     const board = document.getElementById('board');
     const tooltipEl = document.getElementById('tooltip');
+    const alertBannerEl = document.getElementById('alertBanner');
+    const drawHintEl = document.getElementById('drawHint');
+
+    function saveLines() {
+      try {
+        localStorage.setItem('btc_v7_lines', JSON.stringify(drawnLines));
+      } catch (e) {}
+      updateLineButtons();
+    }
+
+    function updateLineButtons() {
+      const hasLines = drawnLines.length > 0;
+      document.getElementById('btnUndo').style.display = hasLines ? 'inline-block' : 'none';
+      document.getElementById('btnClear').style.display = hasLines ? 'inline-block' : 'none';
+    }
+
+    function ensureAudioContext() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
 
     function playClick() {
       try {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        ensureAudioContext();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(640, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+        osc.frequency.setValueAtTime(660, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
-        osc.stop(audioCtx.currentTime + 0.05);
+        osc.stop(audioCtx.currentTime + 0.06);
       } catch (e) {}
+    }
+
+    function playAlertSound(type) {
+      try {
+        ensureAudioContext();
+        const now = audioCtx.currentTime;
+        let notes = [880, 1174.6, 880];
+        let wave = 'sine';
+
+        if (type === 'green') { notes = [587.3, 783.9, 1046.5]; wave = 'triangle'; }
+        else if (type === 'red') { notes = [740, 523.2, 392]; wave = 'sawtooth'; }
+
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const start = now + idx * 0.16;
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.16, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.25);
+        });
+      } catch (e) {}
+    }
+
+    function triggerAlert(key, type, message) {
+      const now = Date.now();
+      if (alertCooldowns[key] && (now - alertCooldowns[key] < 60000)) return;
+      alertCooldowns[key] = now;
+      playAlertSound(type);
+
+      board.classList.remove('flash-green', 'flash-red', 'flash-gold');
+      void board.offsetWidth;
+      board.classList.add(`flash-${type}`);
+
+      alertBannerEl.className = `type-${type}`;
+      alertBannerEl.textContent = `🔔 ${message}`;
+      alertBannerEl.style.display = 'flex';
+
+      clearTimeout(alertBannerTimer);
+      alertBannerTimer = setTimeout(hideAlertBanner, 8500);
+    }
+
+    function hideAlertBanner() {
+      alertBannerEl.style.display = 'none';
+      board.classList.remove('flash-green', 'flash-red', 'flash-gold');
+    }
+
+    function checkPriceAlerts(prevPrice, last, oldHigh, oldLow) {
+      if (!state.alertEnabled || prevPrice === null || !monthlyCandle) return;
+      const span = oldHigh - oldLow;
+      if (span <= 0) return;
+
+      if (last > oldHigh && prevPrice <= oldHigh) {
+        triggerAlert('high_break', 'green', `اختراق أعلى سعر في الشهر! ($${formatPrice(last, 1)})`);
+        return;
+      }
+      if (last < oldLow && prevPrice >= oldLow) {
+        triggerAlert('low_break', 'red', `كسر أقل سعر في الشهر! ($${formatPrice(last, 1)})`);
+        return;
+      }
+
+      const fib618 = oldLow + span * 0.618;
+      const fib382 = oldLow + span * 0.382;
+      const tol = Math.max(span * 0.004, last * 0.0005);
+
+      if ((prevPrice < fib618 && last >= fib618) || (prevPrice > fib618 && last <= fib618) ||
+          (Math.abs(last - fib618) <= tol && Math.abs(prevPrice - fib618) > tol)) {
+        triggerAlert('fib_618', 'gold', `السعر لامس النسبة الذهبية 61.8% عند $${formatPrice(fib618, 1)}`);
+        return;
+      }
+      if ((prevPrice < fib382 && last >= fib382) || (prevPrice > fib382 && last <= fib382) ||
+          (Math.abs(last - fib382) <= tol && Math.abs(prevPrice - fib382) > tol)) {
+        triggerAlert('fib_382', 'gold', `السعر لامس مستوى 38.2% عند $${formatPrice(fib382, 1)}`);
+      }
     }
 
     function drawRoundRect(c, x, y, w, h, r) {
@@ -364,7 +618,7 @@
       c.closePath();
     }
 
-    function formatPrice(val, digits = 0) {
+    function formatPrice(val, digits = 1) {
       return Number(val).toLocaleString('en-US', {
         minimumFractionDigits: digits,
         maximumFractionDigits: digits
@@ -383,8 +637,6 @@
       return `${dd}/${mm}/${yyyy} - ${h}:${min} ${period}`;
     }
 
-    // التحويل الدقيق من السعر إلى البكسل بدون أي هامش زائد:
-    // أعلى سعر = أول بكسل في plotTop | أقل سعر = آخر بكسل في plotBottom
     function priceToY(price) {
       const { minP, maxP, plotTop, plotBottom } = currentScale;
       const span = Math.max(maxP - minP, 0.01);
@@ -395,6 +647,62 @@
       const { minP, maxP, plotTop, plotBottom } = currentScale;
       const ratio = (y - plotTop) / Math.max(plotBottom - plotTop, 1);
       return maxP - ratio * (maxP - minP);
+    }
+
+    function screenToLogical(x, y) {
+      const { plotW, plotTop, plotBottom } = currentScale;
+      const clampedX = Math.max(0, Math.min(plotW, x));
+      const clampedY = Math.max(plotTop, Math.min(plotBottom, y));
+      return {
+        xNorm: clampedX / Math.max(plotW, 1),
+        price: yToPrice(clampedY)
+      };
+    }
+
+    function logicalToScreen(pt) {
+      return {
+        x: pt.xNorm * currentScale.plotW,
+        y: priceToY(pt.price)
+      };
+    }
+
+    // حساب المسافة من نقطة إلى قطعة مستقيمة لتسهيل الإمساك بالخط وتحريكه
+    function distToSegment(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+      let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    // فحص هل المؤشر يلمس إحدى نقطتي النهاية أو جسم خط مرسوم
+    function hitTestLines(mx, my) {
+      const handleRadius = 20; // مساحة لمس مريحة للموبايل والماوس
+      const lineRadius = 11;
+
+      // الأولوية دائماً لنقطتي النهاية (لتحريك نقطة لنقطة بسهولة)
+      for (let i = drawnLines.length - 1; i >= 0; i--) {
+        const s1 = logicalToScreen(drawnLines[i].p1);
+        const s2 = logicalToScreen(drawnLines[i].p2);
+        if (Math.hypot(mx - s1.x, my - s1.y) <= handleRadius) {
+          return { lineIndex: i, target: 'p1' };
+        }
+        if (Math.hypot(mx - s2.x, my - s2.y) <= handleRadius) {
+          return { lineIndex: i, target: 'p2' };
+        }
+      }
+
+      // فحص جسم الخط نفسه لتحريك الخط بالكامل
+      for (let i = drawnLines.length - 1; i >= 0; i--) {
+        const s1 = logicalToScreen(drawnLines[i].p1);
+        const s2 = logicalToScreen(drawnLines[i].p2);
+        if (distToSegment(mx, my, s1.x, s1.y, s2.x, s2.y) <= lineRadius) {
+          return { lineIndex: i, target: 'line' };
+        }
+      }
+      return null;
     }
 
     function resolveTagPositions(tags, minY, maxY, tagH) {
@@ -417,8 +725,6 @@
       return sorted;
     }
 
-    // تجميع شمعات الأسبوعي داخل حدود الشهر الحالي فقط من اليومي
-    // لمنع تسرب أي قمة أو قاع من الشهر السابق
     function buildMonthlyWeeksFromDaily(dailyCandles) {
       if (!dailyCandles || dailyCandles.length === 0) return [];
       const weeks = [];
@@ -427,20 +733,14 @@
 
       dailyCandles.forEach(c => {
         const d = new Date(c.time * 1000);
-        const day = d.getUTCDay(); // 0=الأحد .. 1=الاثنين
+        const day = d.getUTCDay();
         const diffToMon = day === 0 ? -6 : 1 - day;
         const monKey = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + diffToMon);
 
         if (monKey !== currentWeekKey) {
           if (cur) weeks.push(cur);
           currentWeekKey = monKey;
-          cur = {
-            time: c.time,
-            open: c.open,
-            high: c.high,
-            low: c.low,
-            close: c.close
-          };
+          cur = { time: c.time, open: c.open, high: c.high, low: c.low, close: c.close };
         } else {
           cur.high = Math.max(cur.high, c.high);
           cur.low = Math.min(cur.low, c.low);
@@ -450,6 +750,136 @@
 
       if (cur) weeks.push(cur);
       return weeks;
+    }
+
+    function getActiveLevels(exactLow, rangeSpan, isDark) {
+      if (state.levelsMode === 'none') return [];
+
+      if (state.levelsMode === 'quarters') {
+        return [
+          { label: '75%', price: exactLow + rangeSpan * 0.75, color: isDark ? '#c4b5fd' : '#6d28d9', stroke: isDark ? 'rgba(196, 181, 253, 0.55)' : 'rgba(109, 40, 217, 0.45)', bg: isDark ? 'rgba(167, 139, 250, 0.16)' : 'rgba(124, 58, 237, 0.1)', width: 1.4, dash: [5, 4] },
+          { label: '50%', price: exactLow + rangeSpan * 0.50, color: isDark ? '#f0abfc' : '#9333ea', stroke: isDark ? 'rgba(240, 171, 252, 0.85)' : 'rgba(147, 51, 234, 0.78)', bg: isDark ? 'rgba(232, 121, 249, 0.2)' : 'rgba(147, 51, 234, 0.13)', width: 1.8, dash: [7, 4] },
+          { label: '25%', price: exactLow + rangeSpan * 0.25, color: isDark ? '#c4b5fd' : '#6d28d9', stroke: isDark ? 'rgba(196, 181, 253, 0.55)' : 'rgba(109, 40, 217, 0.45)', bg: isDark ? 'rgba(167, 139, 250, 0.16)' : 'rgba(124, 58, 237, 0.1)', width: 1.4, dash: [5, 4] }
+        ];
+      }
+
+      return [
+        { label: '78.6%', price: exactLow + rangeSpan * 0.786, color: isDark ? '#a5b4fc' : '#4338ca', stroke: isDark ? 'rgba(165, 180, 252, 0.52)' : 'rgba(67, 56, 202, 0.44)', bg: isDark ? 'rgba(129, 140, 248, 0.15)' : 'rgba(79, 70, 229, 0.09)', width: 1.2, dash: [4, 4] },
+        { label: '61.8%', price: exactLow + rangeSpan * 0.618, color: isDark ? '#fde047' : '#b45309', stroke: isDark ? 'rgba(253, 224, 71, 0.9)' : 'rgba(180, 83, 9, 0.82)', bg: isDark ? 'rgba(251, 191, 36, 0.22)' : 'rgba(180, 83, 9, 0.14)', width: 2.0, dash: [7, 3] },
+        { label: '50%',   price: exactLow + rangeSpan * 0.50,  color: isDark ? '#f0abfc' : '#9333ea', stroke: isDark ? 'rgba(240, 171, 252, 0.8)' : 'rgba(147, 51, 234, 0.72)', bg: isDark ? 'rgba(232, 121, 249, 0.18)' : 'rgba(147, 51, 234, 0.11)', width: 1.6, dash: [6, 4] },
+        { label: '38.2%', price: exactLow + rangeSpan * 0.382, color: isDark ? '#5eead4' : '#0f766e', stroke: isDark ? 'rgba(94, 234, 212, 0.85)' : 'rgba(15, 118, 110, 0.75)', bg: isDark ? 'rgba(45, 212, 191, 0.18)' : 'rgba(15, 118, 110, 0.11)', width: 1.8, dash: [6, 4] },
+        { label: '23.6%', price: exactLow + rangeSpan * 0.236, color: isDark ? '#a5b4fc' : '#4338ca', stroke: isDark ? 'rgba(165, 180, 252, 0.52)' : 'rgba(67, 56, 202, 0.44)', bg: isDark ? 'rgba(129, 140, 248, 0.15)' : 'rgba(79, 70, 229, 0.09)', width: 1.2, dash: [4, 4] }
+      ];
+    }
+
+    // رسم خط تفاعلي واحد (مرسوم أو قيد السحب) مع النقطتين وفرق السعر والنسبة
+    function drawPointToPointLine(line, isDraft, isDark, fibFont) {
+      const s1 = logicalToScreen(line.p1);
+      const s2 = logicalToScreen(line.p2);
+      const diff = line.p2.price - line.p1.price;
+      const pct = (diff / Math.max(line.p1.price, 0.01)) * 100;
+      const isUp = diff >= 0;
+
+      const lineColor = isDraft
+        ? '#fde047'
+        : (isUp ? '#34d399' : '#fb7185');
+
+      // توهج خلفي للخط لسهولة رؤيته فوق الشمعات
+      ctx.save();
+      ctx.strokeStyle = isDark ? 'rgba(0, 0, 0, 0.65)' : 'rgba(255, 255, 255, 0.75)';
+      ctx.lineWidth = 5.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(s1.x, s1.y);
+      ctx.lineTo(s2.x, s2.y);
+      ctx.stroke();
+
+      // الخط الرئيسي
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 3;
+      if (isDraft) ctx.setLineDash([8, 5]);
+      ctx.beginPath();
+      ctx.moveTo(s1.x, s1.y);
+      ctx.lineTo(s2.x, s2.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // رسم سهم اتجاه عند النقطة الثانية لتوضيح الحركة من نقطة 1 إلى نقطة 2
+      const angle = Math.atan2(s2.y - s1.y, s2.x - s1.x);
+      const len = Math.hypot(s2.x - s1.x, s2.y - s1.y);
+      if (len > 22) {
+        const arrowLen = 13;
+        const tipX = s2.x - Math.cos(angle) * 9;
+        const tipY = s2.y - Math.sin(angle) * 9;
+        ctx.fillStyle = lineColor;
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(tipX - arrowLen * Math.cos(angle - 0.42), tipY - arrowLen * Math.sin(angle - 0.42));
+        ctx.lineTo(tipX - arrowLen * Math.cos(angle + 0.42), tipY - arrowLen * Math.sin(angle + 0.42));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // رسم مقبضي النقطتين (دوائر واضحة قابلة للإمساك والتحريك)
+      const drawHandle = (pt, fill) => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 8, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+      };
+      drawHandle(s1, '#f7931a');
+      drawHandle(s2, lineColor);
+
+      // بطاقة القياس في منتصف الخط (فرق الدولار + النسبة المئوية)
+      const midX = (s1.x + s2.x) / 2;
+      const midY = (s1.y + s2.y) / 2;
+      const sign = diff >= 0 ? '+' : '';
+      const infoTxt = `${sign}${formatPrice(diff, 0)}$ (${sign}${pct.toFixed(2)}%)`;
+
+      ctx.font = `900 ${fibFont}px Cairo, sans-serif`;
+      ctx.direction = 'ltr';
+      const tw = ctx.measureText(infoTxt).width + 18;
+      const th = fibFont + 12;
+
+      const bx = Math.max(6, Math.min(currentScale.plotW - tw - 6, midX - tw / 2));
+      const by = Math.max(currentScale.plotTop + 4, Math.min(currentScale.plotBottom - th - 4, midY - th - 6));
+
+      ctx.fillStyle = isDark ? 'rgba(6, 10, 18, 0.94)' : 'rgba(255, 255, 255, 0.96)';
+      drawRoundRect(ctx, bx, by, tw, th, 7);
+      ctx.fill();
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.fillStyle = lineColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(infoTxt, bx + tw / 2, by + th / 2 + 1);
+
+      // عرض سعري النقطتين بوضوح أثناء السحب أو الرسم
+      if (isDraft || activeDrag) {
+        const drawEndTag = (sx, sy, priceVal, col) => {
+          const pTxt = '$' + formatPrice(priceVal, 0);
+          ctx.font = `900 ${Math.max(11, fibFont - 1)}px Cairo, sans-serif`;
+          const pw = ctx.measureText(pTxt).width + 12;
+          const ph = fibFont + 8;
+          const px = Math.max(4, Math.min(currentScale.plotW - pw - 4, sx - pw / 2));
+          const py = sy - ph - 12 < currentScale.plotTop ? sy + 14 : sy - ph - 12;
+
+          ctx.fillStyle = col;
+          drawRoundRect(ctx, px, py, pw, ph, 5);
+          ctx.fill();
+          ctx.fillStyle = '#0b1220';
+          ctx.fillText(pTxt, px + pw / 2, py + ph / 2 + 1);
+        };
+        drawEndTag(s1.x, s1.y, line.p1.price, '#f7931a');
+        drawEndTag(s2.x, s2.y, line.p2.price, lineColor);
+      }
+
+      ctx.restore();
     }
 
     function drawChart() {
@@ -467,28 +897,34 @@
 
       const isDark = state.theme === 'dark';
       const bgCol = isDark ? '#09101d' : '#ffffff';
-      const barBg = isDark ? 'rgba(15, 23, 42, 0.96)' : 'rgba(241, 245, 249, 0.96)';
-      const gridCol = isDark ? 'rgba(148, 163, 184, 0.08)' : 'rgba(15, 23, 42, 0.07)';
-      const dividerCol = isDark ? 'rgba(247, 147, 26, 0.24)' : 'rgba(15, 23, 42, 0.16)';
-      const textMain = isDark ? '#f8fafc' : '#0f172a';
-      const textMuted = isDark ? '#94a3b8' : '#475569';
+      const barBg = isDark ? 'rgba(15, 23, 42, 0.97)' : 'rgba(241, 245, 249, 0.97)';
+      const dividerCol = isDark ? 'rgba(247, 147, 26, 0.28)' : 'rgba(15, 23, 42, 0.18)';
+      const textMain = isDark ? '#ffffff' : '#0f172a';
+      const textMuted = isDark ? '#cbd5e1' : '#334155';
 
       ctx.fillStyle = bgCol;
       ctx.fillRect(0, 0, W, H);
 
       if (!monthlyCandle) return;
 
-      const isCompact = W < 680;
-      const axisW = isCompact ? 66 : 84;
-      const headerH = 30;
-      const footerH = 22;
-      const plotW = W - axisW;
+      const isCompact = W < 720;
+      const isXL = state.fontSize === 'xlarge';
 
-      // 2 بكسل فقط لعدم قص سمك خط أعلى سعر وأقل سعر — بدون أي فراغات مهدرة
+      const titleFont  = isCompact ? (isXL ? 14.5 : 13)   : (isXL ? 19 : 16);
+      const footerFont = isCompact ? (isXL ? 13 : 11.5)   : (isXL ? 16 : 13.5);
+      const axisFont   = isCompact ? (isXL ? 13.5 : 12)   : (isXL ? 16 : 14);
+      const fibFont    = isCompact ? (isXL ? 13 : 11.5)   : (isXL ? 15.5 : 13.5);
+
+      const headerH = isCompact ? (isXL ? 42 : 36) : (isXL ? 50 : 42);
+      const footerH = isCompact ? (isXL ? 34 : 28) : (isXL ? 38 : 32);
+      const axisW   = isCompact ? (isXL ? 106 : 96) : (isXL ? 134 : 118);
+      const tagH    = isCompact ? (isXL ? 25 : 22) : (isXL ? 30 : 26);
+      const badgeH  = isCompact ? (isXL ? 24 : 21) : (isXL ? 29 : 25);
+
+      const plotW = W - axisW;
       const plotTop = headerH + 2;
       const plotBottom = H - footerH - 2;
 
-      // حساب أعلى سعر وأقل سعر بدقة تامة بدون أي زيادات (Padding = 0)
       let exactHigh = -Infinity;
       let exactLow = Infinity;
 
@@ -505,6 +941,8 @@
         exactLow = monthlyCandle.low;
       }
 
+      const rangeSpan = exactHigh - exactLow;
+
       currentScale = {
         minP: exactLow,
         maxP: exactHigh,
@@ -519,28 +957,15 @@
       ctx.fillRect(0, 0, W, headerH);
       ctx.fillRect(0, H - footerH, W, footerH);
 
-      // 2) خطوط الشبكة الداخلية (من 0% أقل سعر إلى 100% أعلى سعر)
-      const steps = 4; // 0%, 25%, 50%, 75%, 100%
-      ctx.strokeStyle = gridCol;
-      ctx.lineWidth = 1;
-      ctx.font = `700 ${isCompact ? 9.5 : 10.5}px Cairo, sans-serif`;
-      ctx.fillStyle = textMuted;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-
-      for (let i = 1; i < steps; i++) {
-        const y = Math.round(plotTop + (i / steps) * (plotBottom - plotTop)) + 0.5;
-        const p = yToPrice(y);
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(plotW, y);
-        ctx.stroke();
-
-        ctx.direction = 'ltr';
-        ctx.fillText(formatPrice(p, 0), plotW + 7, y);
+      // 2) تظليل المنطقة الذهبية (38.2% - 61.8%)
+      if (state.levelsMode === 'fib') {
+        const y618 = priceToY(exactLow + rangeSpan * 0.618);
+        const y382 = priceToY(exactLow + rangeSpan * 0.382);
+        ctx.fillStyle = isDark ? 'rgba(251, 191, 36, 0.05)' : 'rgba(217, 119, 6, 0.055)';
+        ctx.fillRect(0, y618, plotW, y382 - y618);
       }
 
-      // 3) تقسيم الأعمدة الخمسة من اليمين لليسار (الشهري -> الساعة)
+      // 3) تقسيم الأعمدة الخمسة
       layoutZones = [];
       let curX = plotW;
 
@@ -554,17 +979,16 @@
         layoutZones.push({ tf, x1, x2, colW, candles, candleRects: [] });
 
         if (tf.isMaster) {
-          ctx.fillStyle = isDark ? 'rgba(247, 147, 26, 0.055)' : 'rgba(247, 147, 26, 0.06)';
+          ctx.fillStyle = isDark ? 'rgba(247, 147, 26, 0.06)' : 'rgba(247, 147, 26, 0.065)';
           ctx.fillRect(x1, headerH, colW, H - headerH - footerH);
         } else if (idx % 2 === 1) {
-          ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.014)' : 'rgba(15, 23, 42, 0.02)';
+          ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.016)' : 'rgba(15, 23, 42, 0.022)';
           ctx.fillRect(x1, headerH, colW, H - headerH - footerH);
         }
 
-        // خط فاصل رأسي بين الأعمدة
         ctx.save();
         ctx.strokeStyle = dividerCol;
-        ctx.lineWidth = tf.isMaster ? 1.5 : 1;
+        ctx.lineWidth = tf.isMaster ? 1.8 : 1;
         ctx.setLineDash(tf.isMaster ? [] : [4, 4]);
         ctx.beginPath();
         ctx.moveTo(Math.round(x1) + 0.5, 0);
@@ -572,26 +996,25 @@
         ctx.stroke();
         ctx.restore();
 
-        // اسم الفريم بالأعلى
         const cxTitle = (x1 + x2) / 2;
         ctx.direction = 'rtl';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = `800 ${isCompact ? 10.5 : 12.5}px Cairo, sans-serif`;
+        ctx.font = `900 ${titleFont}px Cairo, sans-serif`;
         ctx.fillStyle = tf.isMaster ? '#f7931a' : textMain;
-        ctx.fillText(isCompact && colW < 58 ? tf.shortLabel : tf.label, cxTitle, headerH / 2);
+        ctx.fillText(isCompact && colW < 64 ? tf.shortLabel : tf.label, cxTitle, headerH / 2 + 1);
 
-        // عدد الشمعات بالأسفل
         const cnt = candles.length;
-        ctx.font = `700 ${isCompact ? 9 : 10.5}px Cairo, sans-serif`;
+        ctx.font = `800 ${footerFont}px Cairo, sans-serif`;
         ctx.fillStyle = textMuted;
-        const txt = cnt === 1 ? '1 شمعة' : (cnt <= 10 ? `${cnt} شمعات` : `${cnt} شمعة`);
-        ctx.fillText(txt, cxTitle, H - footerH / 2);
+        const txt = isCompact && colW < 64
+          ? `${cnt}`
+          : (cnt === 1 ? '1 شمعة' : (cnt <= 10 ? `${cnt} شمعات` : `${cnt} شمعة`));
+        ctx.fillText(txt, cxTitle, H - footerH / 2 + 1);
       });
 
-      // حدود اللوحة الداخلية
-      ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(15, 23, 42, 0.18)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(15, 23, 42, 0.22)';
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(Math.round(plotW) + 0.5, 0);
       ctx.lineTo(Math.round(plotW) + 0.5, H);
@@ -601,23 +1024,39 @@
       ctx.lineTo(W, H - footerH + 0.5);
       ctx.stroke();
 
-      // 4) رسم الشمعات ممتدة بالكامل من أعلى سعر لأقل سعر
+      // 4) خطوط النسب
+      const activeLevels = getActiveLevels(exactLow, rangeSpan, isDark);
+
+      activeLevels.forEach(lvl => {
+        const y = Math.round(priceToY(lvl.price)) + 0.5;
+        ctx.save();
+        ctx.strokeStyle = lvl.stroke;
+        ctx.lineWidth = lvl.width;
+        ctx.setLineDash(lvl.dash);
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(plotW, y);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 5) رسم الشمعات
       layoutZones.forEach(zone => {
         const { candles, x1, colW } = zone;
         const n = candles.length;
         if (n === 0) return;
 
-        const innerPad = Math.max(3, Math.min(10, colW * 0.05));
+        const innerPad = Math.max(4, Math.min(10, colW * 0.05));
         const usableW = Math.max(8, colW - innerPad * 2);
         const slotW = usableW / n;
         const bodyW = n === 1
-          ? Math.max(14, Math.min(34, usableW * 0.54))
-          : Math.max(1.1, Math.min(24, slotW * 0.74));
+          ? Math.max(16, Math.min(38, usableW * 0.56))
+          : Math.max(1.2, Math.min(26, slotW * 0.74));
 
-        candles.forEach((c, i) => {
+        candles.forEach(c => {
           const cx = n === 1
             ? x1 + colW / 2
-            : x1 + innerPad + (i + 0.5) * slotW;
+            : x1 + innerPad + (zone.candleRects.length + 0.5) * slotW;
 
           const yO = priceToY(c.open);
           const yC = priceToY(c.close);
@@ -626,17 +1065,15 @@
 
           const color = c.close >= c.open ? '#10b981' : '#ef4444';
 
-          // الذيل
           ctx.strokeStyle = color;
-          ctx.lineWidth = n > 140 ? 1 : 1.5;
+          ctx.lineWidth = n > 140 ? 1.1 : 1.7;
           ctx.beginPath();
           ctx.moveTo(Math.round(cx) + 0.5, yH);
           ctx.lineTo(Math.round(cx) + 0.5, yL);
           ctx.stroke();
 
-          // جسم الشمعة
           const bodyTop = Math.min(yO, yC);
-          const bodyH = Math.max(1.5, Math.abs(yC - yO));
+          const bodyH = Math.max(2, Math.abs(yC - yO));
           ctx.fillStyle = color;
           ctx.fillRect(cx - bodyW / 2, bodyTop, bodyW, bodyH);
 
@@ -644,12 +1081,12 @@
         });
       });
 
-      // 5) رسم الخطوط الأربعة الموحدة (أعلى عند السقف بالضبط، أقل عند الأرضية بالضبط، افتتاح، إغلاق)
+      // 6) الخطوط الأربعة الرئيسية (أعلى، افتتاح، إغلاق، أقل)
       const refLines = [
-        { price: exactHigh,           color: '#10b981', dash: [],     width: 1.8 }, // أعلى سعر عند الحد العلوي تماماً
-        { price: monthlyCandle.open,  color: '#f7931a', dash: [6, 4], width: 1.8 }, // افتتاح الشهر
-        { price: monthlyCandle.close, color: '#38bdf8', dash: [],     width: 1.8 }, // الإغلاق / السعر اللحظي
-        { price: exactLow,            color: '#ef4444', dash: [],     width: 1.8 }  // أقل سعر عند الحد السفلي تماماً
+        { price: exactHigh,           color: '#10b981', dash: [],     width: 2.2 },
+        { price: monthlyCandle.open,  color: '#f7931a', dash: [7, 4], width: 2.2 },
+        { price: monthlyCandle.close, color: '#38bdf8', dash: [],     width: 2.2 },
+        { price: exactLow,            color: '#ef4444', dash: [],     width: 2.2 }
       ];
 
       refLines.forEach(line => {
@@ -665,94 +1102,159 @@
         ctx.restore();
       });
 
-      // بطاقات الأسعار الأربعة على المحور الرأسي بدون تداخل
-      const tagH = 18;
-      const resolvedTags = resolveTagPositions(
+      // 7) بطاقات الأسعار على المحور الأيمن وشارات النسب على اليسار
+      const ohlcTags = resolveTagPositions(
         refLines.map(l => ({ ...l, rawY: priceToY(l.price) })),
-        plotTop + tagH / 2,
-        plotBottom - tagH / 2,
-        tagH + 2
+        plotTop + tagH / 2 + 1,
+        plotBottom - tagH / 2 - 1,
+        tagH + 3
       );
 
-      resolvedTags.forEach(t => {
-        const bx = plotW + 3;
-        const bw = axisW - 6;
+      if (activeLevels.length > 0) {
+        const leftTags = resolveTagPositions(
+          activeLevels.map(lvl => ({ ...lvl, rawY: priceToY(lvl.price) })),
+          plotTop + badgeH / 2 + 3,
+          plotBottom - badgeH / 2 - 3,
+          badgeH + 3
+        );
+
+        leftTags.forEach(lvl => {
+          const priceStr = formatPrice(lvl.price, 1);
+          const badgeText = `${lvl.label}  ${priceStr}`;
+
+          ctx.font = `900 ${fibFont}px Cairo, sans-serif`;
+          ctx.direction = 'ltr';
+          const tw = ctx.measureText(badgeText).width + 16;
+          const bxL = 6;
+          const byL = lvl.y - badgeH / 2;
+
+          ctx.fillStyle = isDark ? 'rgba(6, 10, 18, 0.92)' : 'rgba(255, 255, 255, 0.95)';
+          drawRoundRect(ctx, bxL, byL, tw, badgeH, 6);
+          ctx.fill();
+          ctx.strokeStyle = lvl.stroke;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          ctx.fillStyle = lvl.color;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(badgeText, bxL + tw / 2, lvl.y + 1);
+
+          const rawY = lvl.rawY;
+          const collides = ohlcTags.some(t => Math.abs(t.y - rawY) < tagH + 2);
+          if (!collides) {
+            const bxR = plotW + 4;
+            const bwR = axisW - 8;
+            const bhR = tagH - 2;
+            const byR = rawY - bhR / 2;
+
+            ctx.fillStyle = lvl.bg;
+            drawRoundRect(ctx, bxR, byR, bwR, bhR, 5);
+            ctx.fill();
+            ctx.strokeStyle = lvl.stroke;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            ctx.fillStyle = lvl.color;
+            ctx.font = `900 ${axisFont - 0.5}px Cairo, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.direction = 'ltr';
+            ctx.fillText(formatPrice(lvl.price, 0), bxR + bwR / 2, rawY + 1);
+          }
+        });
+      }
+
+      ohlcTags.forEach(t => {
+        const bx = plotW + 4;
+        const bw = axisW - 8;
         const by = t.y - tagH / 2;
 
         ctx.fillStyle = t.color;
-        drawRoundRect(ctx, bx, by, bw, tagH, 4);
+        drawRoundRect(ctx, bx, by, bw, tagH, 6);
         ctx.fill();
 
         ctx.fillStyle = '#ffffff';
-        ctx.font = `800 ${isCompact ? 9.5 : 10.5}px Cairo, sans-serif`;
+        ctx.font = `900 ${axisFont}px Cairo, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.direction = 'ltr';
-        ctx.fillText(formatPrice(t.price, 0), bx + bw / 2, t.y + 0.5);
+        ctx.fillText(formatPrice(t.price, 1), bx + bw / 2, t.y + 1);
       });
 
-      // 6) خط التقاطع والمعاينة عند التمرير بالماوس أو اللمس
+      // 8) رسم الخطوط المرسومة من نقطة لنقطة + الخط الجاري رسمه حالياً
+      drawnLines.forEach(line => drawPointToPointLine(line, false, isDark, fibFont));
+      if (draftLine) {
+        drawPointToPointLine(draftLine, true, isDark, fibFont);
+      }
+
+      // 9) خط التقاطع والمعاينة عند عدم السحب
       if (hoverPos && hoverPos.x >= 0 && hoverPos.x <= plotW && hoverPos.y >= plotTop && hoverPos.y <= plotBottom) {
         const hY = Math.round(hoverPos.y) + 0.5;
         const hoveredPrice = yToPrice(hoverPos.y);
 
         ctx.save();
-        ctx.strokeStyle = isDark ? 'rgba(248, 250, 252, 0.45)' : 'rgba(15, 23, 42, 0.45)';
-        ctx.lineWidth = 1;
-        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = isDark ? 'rgba(248, 250, 252, 0.5)' : 'rgba(15, 23, 42, 0.5)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 4]);
         ctx.beginPath();
         ctx.moveTo(0, hY);
         ctx.lineTo(plotW, hY);
         ctx.stroke();
 
-        const zone = layoutZones.find(z => hoverPos.x >= z.x1 && hoverPos.x <= z.x2);
-        let nearest = null;
-        if (zone && zone.candleRects.length > 0) {
-          let bestDist = Infinity;
-          zone.candleRects.forEach(item => {
-            const d = Math.abs(item.cx - hoverPos.x);
-            if (d < bestDist) { bestDist = d; nearest = item; }
-          });
-        }
+        // إظهار نافذة الشمعة فقط في الوضع العادي (بدون تشتيت أثناء الرسم أو سحب الخط)
+        if (!state.drawMode && !activeDrag && !draftLine) {
+          const zone = layoutZones.find(z => hoverPos.x >= z.x1 && hoverPos.x <= z.x2);
+          let nearest = null;
+          if (zone && zone.candleRects.length > 0) {
+            let bestDist = Infinity;
+            zone.candleRects.forEach(item => {
+              const d = Math.abs(item.cx - hoverPos.x);
+              if (d < bestDist) { bestDist = d; nearest = item; }
+            });
+          }
 
-        if (nearest) {
-          const vX = Math.round(nearest.cx) + 0.5;
-          ctx.beginPath();
-          ctx.moveTo(vX, plotTop);
-          ctx.lineTo(vX, plotBottom);
-          ctx.stroke();
-          showTooltip(zone.tf, nearest.c, hoverPos.x, hoverPos.y, W, H, exactLow, exactHigh);
+          if (nearest) {
+            const vX = Math.round(nearest.cx) + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(vX, plotTop);
+            ctx.lineTo(vX, plotBottom);
+            ctx.stroke();
+            showTooltip(zone.tf, nearest.c, hoverPos.x, hoverPos.y, W, H, exactLow, exactHigh, axisW);
+          } else {
+            tooltipEl.style.display = 'none';
+          }
         } else {
           tooltipEl.style.display = 'none';
         }
         ctx.restore();
 
-        const bx = plotW + 3;
-        const bw = axisW - 6;
-        const clampedTagY = Math.max(plotTop + 10, Math.min(plotBottom - 10, hY));
+        const bx = plotW + 4;
+        const bw = axisW - 8;
+        const clampedTagY = Math.max(plotTop + tagH / 2, Math.min(plotBottom - tagH / 2, hY));
         ctx.fillStyle = isDark ? '#334155' : '#0f172a';
-        drawRoundRect(ctx, bx, clampedTagY - 9, bw, 18, 4);
+        drawRoundRect(ctx, bx, clampedTagY - tagH / 2, bw, tagH, 6);
         ctx.fill();
         ctx.fillStyle = '#ffffff';
-        ctx.font = `800 ${isCompact ? 9.5 : 10.5}px Cairo, sans-serif`;
+        ctx.font = `900 ${axisFont}px Cairo, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.direction = 'ltr';
-        ctx.fillText(formatPrice(hoveredPrice, 0), bx + bw / 2, clampedTagY + 0.5);
+        ctx.fillText(formatPrice(hoveredPrice, 1), bx + bw / 2, clampedTagY + 1);
       } else {
         tooltipEl.style.display = 'none';
       }
     }
 
-    function showTooltip(tf, c, mx, my, W, H, minP, maxP) {
+    function showTooltip(tf, c, mx, my, W, H, minP, maxP, axisW) {
       const pct = ((c.close - c.open) / c.open) * 100;
       const pctColor = pct >= 0 ? '#10b981' : '#ef4444';
-      const posPct = Math.round(((c.close - minP) / Math.max(maxP - minP, 1)) * 100);
+      const posPct = ((c.close - minP) / Math.max(maxP - minP, 1)) * 100;
 
       tooltipEl.innerHTML = `
         <div class="tt-head">
           <span style="color:#f7931a">${tf.label}</span>
-          <span style="color:var(--muted);font-size:10px;direction:ltr">${formatDateTimeEG(c.time)}</span>
+          <span style="color:var(--muted);font-size:12.5px;direction:ltr">${formatDateTimeEG(c.time)}</span>
         </div>
         <div class="tt-grid">
           <div class="tt-row"><span>افتتاح:</span><b style="color:#f7931a">${formatPrice(c.open, 1)}</b></div>
@@ -760,28 +1262,216 @@
           <div class="tt-row"><span>إغلاق:</span><b style="color:#38bdf8">${formatPrice(c.close, 1)}</b></div>
           <div class="tt-row"><span>أقل:</span><b style="color:#ef4444">${formatPrice(c.low, 1)}</b></div>
         </div>
-        <div style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(148,163,184,0.2);display:flex;justify-content:space-between;font-weight:800;">
-          <span>الارتفاع بالمدى: <b>${posPct}%</b></span>
+        <div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(148,163,184,0.25);display:flex;justify-content:space-between;font-weight:900;">
+          <span>نسبة المدى: <b style="color:var(--gold)">${posPct.toFixed(1)}%</b></span>
           <span style="color:${pctColor};direction:ltr;">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</span>
         </div>
       `;
 
       tooltipEl.style.display = 'block';
-      const tw = tooltipEl.offsetWidth || 200;
-      const th = tooltipEl.offsetHeight || 100;
+      const tw = tooltipEl.offsetWidth || 255;
+      const th = tooltipEl.offsetHeight || 130;
 
-      let left = mx + 12;
-      if (left + tw > W - 90) left = mx - tw - 12;
-      if (left < 6) left = 6;
+      let left = mx + 14;
+      if (left + tw > W - axisW - 8) left = mx - tw - 14;
+      if (left < 8) left = 8;
 
       let top = my - th / 2;
-      if (top < 34) top = 34;
-      if (top + th > H - 26) top = H - th - 26;
+      if (top < 50) top = 50;
+      if (top + th > H - 40) top = H - th - 40;
 
       tooltipEl.style.left = left + 'px';
       tooltipEl.style.top = top + 'px';
     }
 
+    // ================= أحداث الرسم والتحريك (ماوس + لمس) =================
+    function getCanvasPoint(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!monthlyCandle) return;
+      const pt = getCanvasPoint(e);
+      if (pt.x > currentScale.plotW || pt.y < currentScale.plotTop || pt.y > currentScale.plotBottom) return;
+
+      hoverPos = pt;
+
+      // 1) إمكانية إمساك أي نقطة نهاية أو خط مرسوم وتحريكه في أي وقت
+      const hit = hitTestLines(pt.x, pt.y);
+      if (hit && !draftLine) {
+        const line = drawnLines[hit.lineIndex];
+        activeDrag = {
+          lineIndex: hit.lineIndex,
+          target: hit.target,
+          startX: pt.x,
+          startY: pt.y,
+          origP1: { ...line.p1 },
+          origP2: { ...line.p2 }
+        };
+        activePointerId = e.pointerId;
+        canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = 'grabbing';
+        tooltipEl.style.display = 'none';
+        drawChart();
+        return;
+      }
+
+      // 2) في وضع الرسم: بدء خط جديد أو تثبيت النقطة الثانية
+      if (state.drawMode) {
+        const logical = screenToLogical(pt.x, pt.y);
+
+        if (!draftLine) {
+          playClick();
+          draftLine = {
+            p1: logical,
+            p2: { ...logical },
+            startX: pt.x,
+            startY: pt.y,
+            dragged: false
+          };
+          activePointerId = e.pointerId;
+          canvas.setPointerCapture(e.pointerId);
+          drawHintEl.textContent = 'تحرك للنقطة الثانية ثم ارفع إصبعك أو اضغط لتثبيت الخط';
+          drawChart();
+        } else {
+          // الضغطة الثانية تثبّت الخط
+          draftLine.p2 = logical;
+          drawnLines.push({ p1: draftLine.p1, p2: draftLine.p2 });
+          draftLine = null;
+          saveLines();
+          playClick();
+          drawHintEl.textContent = 'تم رسم الخط! يمكنك سحب أي نقطة لتحريكها أو رسم خط جديد';
+          drawChart();
+        }
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!monthlyCandle) return;
+      const pt = getCanvasPoint(e);
+      hoverPos = pt;
+
+      // تحريك نقطة أو خط مرسوم بالكامل
+      if (activeDrag) {
+        const line = drawnLines[activeDrag.lineIndex];
+        if (activeDrag.target === 'p1') {
+          line.p1 = screenToLogical(pt.x, pt.y);
+        } else if (activeDrag.target === 'p2') {
+          line.p2 = screenToLogical(pt.x, pt.y);
+        } else if (activeDrag.target === 'line') {
+          const dxNorm = (pt.x - activeDrag.startX) / Math.max(currentScale.plotW, 1);
+          const dPrice = yToPrice(pt.y) - yToPrice(activeDrag.startY);
+          line.p1 = {
+            xNorm: Math.max(0, Math.min(1, activeDrag.origP1.xNorm + dxNorm)),
+            price: activeDrag.origP1.price + dPrice
+          };
+          line.p2 = {
+            xNorm: Math.max(0, Math.min(1, activeDrag.origP2.xNorm + dxNorm)),
+            price: activeDrag.origP2.price + dPrice
+          };
+        }
+        drawChart();
+        return;
+      }
+
+      // تحريك طرف الخط الثاني أثناء الرسم المباشر
+      if (draftLine) {
+        if (Math.hypot(pt.x - draftLine.startX, pt.y - draftLine.startY) > 14) {
+          draftLine.dragged = true;
+        }
+        draftLine.p2 = screenToLogical(pt.x, pt.y);
+        drawChart();
+        return;
+      }
+
+      // تغيير شكل المؤشر عند الوقوف فوق أي نقطة قابلة للتحريك
+      const hit = hitTestLines(pt.x, pt.y);
+      canvas.style.cursor = hit ? 'grab' : 'crosshair';
+      drawChart();
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      if (activeDrag) {
+        activeDrag = null;
+        if (activePointerId !== null) {
+          try { canvas.releasePointerCapture(activePointerId); } catch (err) {}
+          activePointerId = null;
+        }
+        canvas.style.cursor = 'crosshair';
+        saveLines();
+        playClick();
+        drawChart();
+        return;
+      }
+
+      // إذا رسم المستخدم بطريقة "اضغط واسحب ثم اترك" يتم تثبيت الخط فوراً
+      if (draftLine && draftLine.dragged) {
+        const pt = getCanvasPoint(e);
+        draftLine.p2 = screenToLogical(pt.x, pt.y);
+        drawnLines.push({ p1: draftLine.p1, p2: draftLine.p2 });
+        draftLine = null;
+        if (activePointerId !== null) {
+          try { canvas.releasePointerCapture(activePointerId); } catch (err) {}
+          activePointerId = null;
+        }
+        saveLines();
+        playClick();
+        drawHintEl.textContent = 'تم رسم الخط! يمكنك سحب أي نقطة لتحريكها أو رسم خط جديد';
+        drawChart();
+      }
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      if (!activeDrag && !draftLine) {
+        hoverPos = null;
+        drawChart();
+      }
+    });
+
+    // زر ESC لإلغاء الخط قيد الرسم
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && draftLine) {
+        draftLine = null;
+        drawHintEl.textContent = 'اضغط واسحب من نقطة لنقطة — أو اضغط النقطة الأولى ثم الثانية';
+        drawChart();
+      }
+    });
+
+    function toggleDrawMode() {
+      playClick();
+      state.drawMode = !state.drawMode;
+      draftLine = null;
+      const btn = document.getElementById('btnDraw');
+      btn.classList.toggle('draw-on', state.drawMode);
+      btn.textContent = state.drawMode ? 'إيقاف الرسم ✓' : 'رسم خط ✏️';
+      board.classList.toggle('drawing-active', state.drawMode);
+      drawHintEl.style.display = state.drawMode ? 'block' : 'none';
+      drawHintEl.textContent = 'اضغط واسحب من نقطة لنقطة — أو اضغط النقطة الأولى ثم الثانية';
+      if (state.drawMode) tooltipEl.style.display = 'none';
+      drawChart();
+    }
+
+    function undoLastLine() {
+      playClick();
+      if (draftLine) {
+        draftLine = null;
+      } else {
+        drawnLines.pop();
+        saveLines();
+      }
+      drawChart();
+    }
+
+    function clearAllLines() {
+      playClick();
+      draftLine = null;
+      drawnLines = [];
+      saveLines();
+      drawChart();
+    }
+
+    // ================= جلب البيانات الحية =================
     function updateHeaderValues() {
       if (!monthlyCandle) return;
       document.getElementById('lblHigh').textContent = '$' + formatPrice(monthlyCandle.high, 1);
@@ -849,13 +1539,9 @@
 
     async function fetchTfRaw(tf, count, stopAtSec = 0) {
       try {
-        if (state.source === 'okx_spot') {
-          return await fetchOkxCandles('BTC-USDT', tf.okxBar, tf.okxFallback, count, stopAtSec);
-        } else if (state.source === 'okx_swap') {
-          return await fetchOkxCandles('BTC-USDT-SWAP', tf.okxBar, tf.okxFallback, count, stopAtSec);
-        } else {
-          return await fetchBinanceCandles(tf.binanceBar, count);
-        }
+        if (state.source === 'okx_spot') return await fetchOkxCandles('BTC-USDT', tf.okxBar, tf.okxFallback, count, stopAtSec);
+        if (state.source === 'okx_swap') return await fetchOkxCandles('BTC-USDT-SWAP', tf.okxBar, tf.okxFallback, count, stopAtSec);
+        return await fetchBinanceCandles(tf.binanceBar, count);
       } catch (err) {
         return await fetchBinanceCandles(tf.binanceBar, count);
       }
@@ -866,17 +1552,15 @@
       if (showLoader) {
         playClick();
         loader.style.display = 'grid';
-        loader.textContent = 'جاري ضبط الشمعات من أعلى سعر لأقل سعر...';
+        loader.textContent = 'جاري تحميل الشمعات...';
       }
 
       try {
-        // 1) جلب الشمعة الشهرية الحالية
         const mRows = await fetchTfRaw(timeframes[0], 1, 0);
         const m = mRows.slice(-1)[0];
         if (!m) throw new Error('No monthly data');
 
         if (state.mode === 'pure_month') {
-          // جلب اليومي و4 ساعات والساعة للشهر الحالي الصافي بالتوازي
           const [dRaw, h4Raw, h1Raw] = await Promise.all([
             fetchTfRaw(timeframes[2], 32, m.time),
             fetchTfRaw(timeframes[3], 200, m.time),
@@ -892,15 +1576,11 @@
           const h4Final = h4Month.length > 0 ? h4Month : h4Raw.slice(-1);
           const h1Final = h1Month.length > 0 ? h1Month : h1Raw.slice(-1);
 
-          // مزامنة قمة وقاع وإغلاق الشمعة الشهرية لضمان تطابق 100% عبر الفريمات الـ 5
-          const syncList = [...dailyFinal, ...h4Final, ...h1Final];
-          syncList.forEach(c => {
+          [...dailyFinal, ...h4Final, ...h1Final].forEach(c => {
             if (c.high > m.high) m.high = c.high;
             if (c.low < m.low) m.low = c.low;
           });
-          if (h1Final.length > 0) {
-            m.close = h1Final[h1Final.length - 1].close;
-          }
+          if (h1Final.length > 0) m.close = h1Final[h1Final.length - 1].close;
 
           monthlyCandle = m;
           dataStore['tf_1M'] = [m];
@@ -909,7 +1589,6 @@
           dataStore['tf_4H'] = h4Final;
           dataStore['tf_1H'] = h1Final;
         } else {
-          // وضع الأعداد المختصرة (1 / 4 / 7 / 6 / 24) بدون أي فراغات رأسية
           const [wRaw, dRaw, h4Raw, h1Raw] = await Promise.all([
             fetchTfRaw(timeframes[1], 4, 0),
             fetchTfRaw(timeframes[2], 7, 0),
@@ -942,8 +1621,7 @@
         const item = json.data[0];
         const last = parseFloat(item.last);
         const open = parseFloat(item.open24h);
-        const pct = ((last - open) / open) * 100;
-        applyLiveTick(last, pct);
+        applyLiveTick(last, ((last - open) / open) * 100);
       } catch (err) {
         try {
           const res2 = await fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT');
@@ -963,6 +1641,10 @@
       document.title = `${formatPrice(last, 0)} $ | BTC`;
 
       if (monthlyCandle) {
+        const oldHigh = monthlyCandle.high;
+        const oldLow = monthlyCandle.low;
+        checkPriceAlerts(prevLivePrice, last, oldHigh, oldLow);
+
         monthlyCandle.close = last;
         if (last > monthlyCandle.high) monthlyCandle.high = last;
         if (last < monthlyCandle.low) monthlyCandle.low = last;
@@ -980,12 +1662,54 @@
         updateHeaderValues();
         drawChart();
       }
+      prevLivePrice = last;
+    }
+
+    function toggleAlert() {
+      ensureAudioContext();
+      state.alertEnabled = !state.alertEnabled;
+      localStorage.setItem('btc_v7_alert', String(state.alertEnabled));
+      applyAlertUI();
+
+      if (state.alertEnabled) {
+        playAlertSound('gold');
+        alertBannerEl.className = 'type-gold';
+        alertBannerEl.textContent = '🔔 تم تفعيل التنبيه الصوتي (61.8% / 38.2% / قمة وقاع الشهر)';
+        alertBannerEl.style.display = 'flex';
+        clearTimeout(alertBannerTimer);
+        alertBannerTimer = setTimeout(hideAlertBanner, 3200);
+      } else {
+        playClick();
+        hideAlertBanner();
+      }
+    }
+
+    function applyAlertUI() {
+      const btn = document.getElementById('btnAlert');
+      btn.classList.toggle('alert-on', state.alertEnabled);
+      btn.textContent = state.alertEnabled ? 'التنبيه: مفعل 🔔' : 'التنبيه: متوقف 🔕';
+    }
+
+    function toggleFontSize() {
+      playClick();
+      state.fontSize = state.fontSize === 'large' ? 'xlarge' : 'large';
+      localStorage.setItem('btc_v7_font', state.fontSize);
+      applyFontUI();
+      drawChart();
+    }
+
+    function applyFontUI() {
+      const isXL = state.fontSize === 'xlarge';
+      document.body.classList.toggle('font-xlarge', isXL);
+      const btn = document.getElementById('btnFont');
+      btn.classList.toggle('xlarge-on', isXL);
+      btn.textContent = isXL ? 'الخط: ضخم ++' : 'الخط: كبير +';
     }
 
     function toggleTheme() {
       playClick();
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('btc_exact_v3_theme', state.theme);
+      localStorage.setItem('btc_v7_theme', state.theme);
       applyThemeUI();
       drawChart();
     }
@@ -1005,40 +1729,36 @@
       document.getElementById('clock').textContent = `${h}:${m}:${s} ${period}`;
     }
 
-    function updateHover(clientX, clientY) {
-      const rect = canvas.getBoundingClientRect();
-      hoverPos = { x: clientX - rect.left, y: clientY - rect.top };
-      drawChart();
-    }
-
-    canvas.addEventListener('mousemove', e => updateHover(e.clientX, e.clientY));
-    canvas.addEventListener('mouseleave', () => { hoverPos = null; drawChart(); });
-    canvas.addEventListener('touchstart', e => {
-      if (e.touches[0]) updateHover(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-    canvas.addEventListener('touchmove', e => {
-      if (e.touches[0]) updateHover(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-    canvas.addEventListener('touchend', () => { hoverPos = null; drawChart(); });
-
     new ResizeObserver(() => drawChart()).observe(board);
 
     document.getElementById('sourceSelect').addEventListener('change', (e) => {
       state.source = e.target.value;
-      localStorage.setItem('btc_exact_v3_source', state.source);
+      localStorage.setItem('btc_v7_source', state.source);
+      prevLivePrice = null;
       refreshAll(true);
       fetchLivePrice();
     });
 
     document.getElementById('modeSelect').addEventListener('change', (e) => {
       state.mode = e.target.value;
-      localStorage.setItem('btc_exact_v3_mode', state.mode);
+      localStorage.setItem('btc_v7_mode', state.mode);
       refreshAll(true);
+    });
+
+    document.getElementById('levelsSelect').addEventListener('change', (e) => {
+      playClick();
+      state.levelsMode = e.target.value;
+      localStorage.setItem('btc_v7_levels', state.levelsMode);
+      drawChart();
     });
 
     document.getElementById('sourceSelect').value = state.source;
     document.getElementById('modeSelect').value = state.mode;
+    document.getElementById('levelsSelect').value = state.levelsMode;
     applyThemeUI();
+    applyFontUI();
+    applyAlertUI();
+    updateLineButtons();
     refreshAll(true);
     fetchLivePrice();
     updateClock();
