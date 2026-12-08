@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>بيتكوين | شارت موحد + ذيول واضحة + تكبير باللمس</title>
+  <title>بيتكوين | شارت موحد + تلوين خط الرسم تلقائياً</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" rel="stylesheet">
@@ -462,7 +462,7 @@
     <div class="board" id="board">
       <canvas id="chartCanvas"></canvas>
       <div id="alertBanner" onclick="hideAlertBanner()" title="اضغط للإخفاء"></div>
-      <div id="drawHint">اضغط واسحب من نقطة لنقطة — ويمكنك التكبير بإصبعين في أي وقت</div>
+      <div id="drawHint">اضغط واسحب من نقطة لنقطة — يتلون الخط أحمر أو أخضر تلقائياً</div>
       <div id="loader">جاري تحميل الشمعات...</div>
       <div id="tooltip"></div>
     </div>
@@ -483,12 +483,12 @@
     ];
 
     const state = {
-      source: localStorage.getItem('btc_v11_source') || 'okx_spot',
-      theme: localStorage.getItem('btc_v11_theme') || 'dark',
-      levelsMode: localStorage.getItem('btc_v11_levels') || 'fib',
-      alertEnabled: localStorage.getItem('btc_v11_alert') === 'true',
-      fontSize: localStorage.getItem('btc_v11_font') || 'large',
-      loupeEnabled: localStorage.getItem('btc_v11_loupe') !== 'false',
+      source: localStorage.getItem('btc_v12_source') || 'okx_spot',
+      theme: localStorage.getItem('btc_v12_theme') || 'dark',
+      levelsMode: localStorage.getItem('btc_v12_levels') || 'fib',
+      alertEnabled: localStorage.getItem('btc_v12_alert') === 'true',
+      fontSize: localStorage.getItem('btc_v12_font') || 'large',
+      loupeEnabled: localStorage.getItem('btc_v12_loupe') !== 'false',
       selectedMonth: 'current',
       drawMode: false
     };
@@ -615,7 +615,7 @@
     }
 
     function getLinesStorageKey() {
-      return `btc_v11_lines_${state.selectedMonth}`;
+      return `btc_v12_lines_${state.selectedMonth}`;
     }
 
     function loadLinesForSelectedMonth() {
@@ -836,6 +836,42 @@
       return null;
     }
 
+    // ================= تحديد لون خط الرسم تلقائياً (أحمر عند الأحمر، أخضر عند الأخضر) =================
+    function getDynamicLineColor(line) {
+      const s2 = logicalToChart(line.p2);
+      const { plotTop, plotBottom } = currentScale;
+      const edgeTol = 14 / viewZoom;
+
+      // 1) إذا وصل طرف الخط إلى الخط الأخضر العلوي (أعلى سعر) -> أخضر
+      if (Math.abs(s2.y - plotTop) <= edgeTol) return '#10b981';
+
+      // 2) إذا وصل طرف الخط إلى الخط الأحمر السفلي (أقل سعر) -> أحمر
+      if (Math.abs(s2.y - plotBottom) <= edgeTol) return '#ef4444';
+
+      // 3) إذا وقف طرف الخط على شمعة خضراء أو حمراء -> يأخذ لون الشمعة
+      const zone = layoutZones.find(z => s2.x >= z.x1 && s2.x <= z.x2);
+      if (zone && zone.candleRects.length > 0) {
+        let nearest = null;
+        let bestDist = Infinity;
+        zone.candleRects.forEach(item => {
+          const d = Math.abs(item.cx - s2.x);
+          if (d < bestDist) { bestDist = d; nearest = item; }
+        });
+
+        const xTol = Math.max(8 / viewZoom, (zone.colW / Math.max(zone.candles.length, 1)) * 0.9);
+        if (nearest && bestDist <= xTol) {
+          const yHigh = priceToY(nearest.c.high) - 8 / viewZoom;
+          const yLow = priceToY(nearest.c.low) + 8 / viewZoom;
+          if (s2.y >= yHigh && s2.y <= yLow) {
+            return nearest.isUp ? '#10b981' : '#ef4444';
+          }
+        }
+      }
+
+      // 4) في المساحة الفارغة -> حسب اتجاه الخط (صاعد أخضر / هابط أحمر)
+      return (line.p2.price >= line.p1.price) ? '#10b981' : '#ef4444';
+    }
+
     function resolveTagPositions(tags, minY, maxY, tagH) {
       const sorted = tags.slice().sort((a, b) => a.rawY - b.rawY);
       sorted.forEach(t => { t.y = Math.max(minY, Math.min(maxY, t.rawY)); });
@@ -904,7 +940,9 @@
       const s2 = logicalToChart(line.p2);
       const diff = line.p2.price - line.p1.price;
       const pct = (diff / Math.max(line.p1.price, 0.01)) * 100;
-      const lineColor = isDraft ? '#fde047' : (diff >= 0 ? '#34d399' : '#fb7185');
+
+      // تلوين الخط بالكامل (الخط + النقطتين + السهم + البطاقة) بالأحمر أو الأخضر تلقائياً
+      const lineColor = getDynamicLineColor(line);
 
       ctx.save();
       ctx.strokeStyle = isDark ? 'rgba(0, 0, 0, 0.65)' : 'rgba(255, 255, 255, 0.75)';
@@ -939,17 +977,17 @@
       }
 
       const handleR = 8 / Math.sqrt(viewZoom);
-      const drawHandle = (pt, fill) => {
+      const drawHandle = (pt) => {
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, handleR, 0, Math.PI * 2);
-        ctx.fillStyle = fill;
+        ctx.fillStyle = lineColor;
         ctx.fill();
         ctx.lineWidth = 2.2 / Math.sqrt(viewZoom);
         ctx.strokeStyle = '#ffffff';
         ctx.stroke();
       };
-      drawHandle(s1, '#f7931a');
-      drawHandle(s2, lineColor);
+      drawHandle(s1);
+      drawHandle(s2);
 
       const midX = (s1.x + s2.x) / 2;
       const midY = (s1.y + s2.y) / 2;
@@ -969,7 +1007,7 @@
       drawRoundRect(ctx, bx, by, tw, th, 6 / Math.sqrt(viewZoom));
       ctx.fill();
       ctx.strokeStyle = lineColor;
-      ctx.lineWidth = 1.6 / Math.sqrt(viewZoom);
+      ctx.lineWidth = 1.8 / Math.sqrt(viewZoom);
       ctx.stroke();
 
       ctx.fillStyle = lineColor;
@@ -980,7 +1018,7 @@
       ctx.restore();
     }
 
-    function drawMagnifierLoupe(chartTargetX, chartTargetY, dpr, isDark, isCompact) {
+    function drawMagnifierLoupe(chartTargetX, chartTargetY, dpr, isDark, isCompact, accentColor = '#f7931a') {
       const screenPt = chartToScreen(chartTargetX, chartTargetY);
       const targetX = screenPt.x;
       const targetY = screenPt.y;
@@ -1022,8 +1060,8 @@
       ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
       ctx.drawImage(canvas, sx, sy, sw, sh, cx - radius, cy - radius, radius * 2, radius * 2);
 
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(cx - 18, cy);
       ctx.lineTo(cx + 18, cy);
@@ -1032,8 +1070,8 @@
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#f7931a';
+      ctx.arc(cx, cy, 3.8, 0, Math.PI * 2);
+      ctx.fillStyle = accentColor;
       ctx.fill();
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 1.2;
@@ -1041,10 +1079,10 @@
 
       const exactPrice = yToPrice(chartTargetY);
       const priceTxt = '$' + formatPrice(exactPrice, 1);
-      ctx.fillStyle = isDark ? 'rgba(6, 10, 18, 0.88)' : 'rgba(15, 23, 42, 0.88)';
+      ctx.fillStyle = isDark ? 'rgba(6, 10, 18, 0.9)' : 'rgba(15, 23, 42, 0.9)';
       ctx.fillRect(cx - radius, cy + radius - 26, radius * 2, 26);
 
-      ctx.fillStyle = '#fde047';
+      ctx.fillStyle = accentColor;
       ctx.font = `900 ${isCompact ? 12 : 13.5}px Cairo, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -1056,7 +1094,7 @@
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.lineWidth = 3.5;
-      ctx.strokeStyle = '#f7931a';
+      ctx.strokeStyle = accentColor;
       ctx.stroke();
 
       ctx.beginPath();
@@ -1220,7 +1258,6 @@
         ctx.restore();
       });
 
-      // ================= رسم الشمعات مع إظهار الذيول بوضوح تام على 4 ساعات والساعة =================
       layoutZones.forEach(zone => {
         const { candles, x1, colW } = zone;
         const n = candles.length;
@@ -1230,17 +1267,14 @@
         const usableW = Math.max(8, colW - innerPad * 2);
         const slotW = usableW / n;
 
-        // عرض جسم الشمعة يتناسب مع slotW ولا يتجاوزه أبداً حتى لا يغطي على ذيول الشمعات المجاورة
         const bodyW = n === 1
           ? Math.max(16, Math.min(38, usableW * 0.56))
           : Math.min(26, Math.max(0.55, slotW * 0.68));
 
-        // سمك الذيل واضح ومناسب للتكبير
         const wickWidth = n === 1
           ? 2.2
           : Math.max(0.65 / Math.sqrt(viewZoom), Math.min(1.6, slotW * 0.42));
 
-        // 1) رسم جميع الذيول أولاً بإحداثيات دقيقة (بدون Math.round التي كانت تطمس الذيول المتقاربة)
         candles.forEach((c, idx) => {
           const cx = n === 1
             ? x1 + colW / 2
@@ -1254,7 +1288,6 @@
           const topBody = Math.min(yO, yC);
           const botBody = Math.max(yO, yC);
 
-          // ضمان بروز الذيل العلوي والسفلي لو موجود فعلياً في بيانات الشمعة
           if (c.high > Math.max(c.open, c.close) && topBody - yH < 1.2) {
             yH = Math.max(plotTop, topBody - 1.2);
           }
@@ -1275,7 +1308,6 @@
           zone.candleRects.push({ cx, c, yO, yC, isUp });
         });
 
-        // 2) رسم أجسام الشمعات فوق الذيول بنظافة تامة
         zone.candleRects.forEach(item => {
           const bodyTop = Math.min(item.yO, item.yC);
           const bodyH = Math.max(1.2, Math.abs(item.yC - item.yO));
@@ -1443,17 +1475,23 @@
 
       if (state.loupeEnabled && !pinchState && !panDrag) {
         let loupeTarget = null;
+        let loupeColor = '#f7931a';
+
         if (activeDrag && (activeDrag.target === 'p1' || activeDrag.target === 'p2')) {
           const line = drawnLines[activeDrag.lineIndex];
           loupeTarget = logicalToChart(activeDrag.target === 'p1' ? line.p1 : line.p2);
+          loupeColor = getDynamicLineColor(line);
         } else if (draftLine) {
           loupeTarget = logicalToChart(draftLine.p2);
+          loupeColor = getDynamicLineColor(draftLine);
         } else if (state.drawMode && hoverPos && hoverPos.x >= 0 && hoverPos.x <= plotW && hoverPos.y >= plotTop && hoverPos.y <= plotBottom) {
           loupeTarget = hoverPos;
+          const ptLog = chartPointToLogical(hoverPos.x, hoverPos.y);
+          loupeColor = getDynamicLineColor({ p1: ptLog, p2: ptLog });
         }
 
         if (loupeTarget) {
-          drawMagnifierLoupe(loupeTarget.x, loupeTarget.y, dpr, isDark, isCompact);
+          drawMagnifierLoupe(loupeTarget.x, loupeTarget.y, dpr, isDark, isCompact, loupeColor);
         }
       }
     }
@@ -1727,7 +1765,7 @@
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && draftLine) {
         draftLine = null;
-        drawHintEl.textContent = 'اضغط واسحب من نقطة لنقطة — ويمكنك التكبير بإصبعين في أي وقت';
+        drawHintEl.textContent = 'اضغط واسحب من نقطة لنقطة — يتلون الخط أحمر أو أخضر تلقائياً';
         drawChart();
       }
     });
@@ -1741,7 +1779,7 @@
       btn.textContent = state.drawMode ? 'إيقاف الرسم ✓' : 'رسم خط ✏️';
       board.classList.toggle('drawing-active', state.drawMode);
       drawHintEl.style.display = state.drawMode ? 'block' : 'none';
-      drawHintEl.textContent = 'اضغط واسحب من نقطة لنقطة — ويمكنك التكبير بإصبعين في أي وقت';
+      drawHintEl.textContent = 'اضغط واسحب من نقطة لنقطة — يتلون الخط أحمر أو أخضر تلقائياً';
       if (state.drawMode) tooltipEl.style.display = 'none';
       drawChart();
     }
@@ -1749,7 +1787,7 @@
     function toggleLoupe() {
       playClick();
       state.loupeEnabled = !state.loupeEnabled;
-      localStorage.setItem('btc_v11_loupe', String(state.loupeEnabled));
+      localStorage.setItem('btc_v12_loupe', String(state.loupeEnabled));
       applyLoupeUI();
       drawChart();
     }
@@ -1970,7 +2008,7 @@
     function toggleAlert() {
       ensureAudioContext();
       state.alertEnabled = !state.alertEnabled;
-      localStorage.setItem('btc_v11_alert', String(state.alertEnabled));
+      localStorage.setItem('btc_v12_alert', String(state.alertEnabled));
       applyAlertUI();
 
       if (state.alertEnabled) {
@@ -1995,7 +2033,7 @@
     function toggleFontSize() {
       playClick();
       state.fontSize = state.fontSize === 'large' ? 'xlarge' : 'large';
-      localStorage.setItem('btc_v11_font', state.fontSize);
+      localStorage.setItem('btc_v12_font', state.fontSize);
       applyFontUI();
       drawChart();
     }
@@ -2011,7 +2049,7 @@
     function toggleTheme() {
       playClick();
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('btc_v11_theme', state.theme);
+      localStorage.setItem('btc_v12_theme', state.theme);
       applyThemeUI();
       drawChart();
     }
@@ -2041,7 +2079,7 @@
 
     document.getElementById('sourceSelect').addEventListener('change', (e) => {
       state.source = e.target.value;
-      localStorage.setItem('btc_v11_source', state.source);
+      localStorage.setItem('btc_v12_source', state.source);
       prevLivePrice = null;
       refreshAll(true);
       fetchLivePrice();
@@ -2050,7 +2088,7 @@
     document.getElementById('levelsSelect').addEventListener('change', (e) => {
       playClick();
       state.levelsMode = e.target.value;
-      localStorage.setItem('btc_v11_levels', state.levelsMode);
+      localStorage.setItem('btc_v12_levels', state.levelsMode);
       drawChart();
     });
 
