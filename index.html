@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>بيتكوين | شارت موحد + عدسة تكبير للرسم</title>
+  <title>بيتكوين | شارت موحد + تكبير باللمس</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" rel="stylesheet">
@@ -199,6 +199,14 @@
     body.light #btnLoupe.loupe-on {
       color: #6d28d9;
       border-color: #7c3aed;
+    }
+
+    #btnResetZoom {
+      display: none;
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      border-color: #7dd3fc;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(14, 165, 233, 0.45);
     }
 
     #btnAlert.alert-on {
@@ -424,6 +432,7 @@
     <div class="controls">
       <select id="monthSelect" title="اختر الشهر المطلوب عرضه"></select>
 
+      <button id="btnResetZoom" onclick="resetZoom()" title="إرجاع الشارت لحجمه الطبيعي">100% ↺</button>
       <button id="btnDraw" onclick="toggleDrawMode()">رسم خط ✏️</button>
       <button id="btnLoupe" onclick="toggleLoupe()" title="عدسة تكبير أثناء الرسم">عدسة: مفعلة 🔍</button>
       <button id="btnUndo" onclick="undoLastLine()" title="حذف آخر خط" style="display:none;">تراجع ↩</button>
@@ -453,7 +462,7 @@
     <div class="board" id="board">
       <canvas id="chartCanvas"></canvas>
       <div id="alertBanner" onclick="hideAlertBanner()" title="اضغط للإخفاء"></div>
-      <div id="drawHint">اضغط واسحب من نقطة لنقطة — العدسة تكبّر مكان التصويب تلقائياً</div>
+      <div id="drawHint">اضغط واسحب من نقطة لنقطة — ويمكنك التكبير بإصبعين في أي وقت</div>
       <div id="loader">جاري تحميل الشمعات...</div>
       <div id="tooltip"></div>
     </div>
@@ -474,15 +483,26 @@
     ];
 
     const state = {
-      source: localStorage.getItem('btc_v9_source') || 'okx_spot',
-      theme: localStorage.getItem('btc_v9_theme') || 'dark',
-      levelsMode: localStorage.getItem('btc_v9_levels') || 'fib',
-      alertEnabled: localStorage.getItem('btc_v9_alert') === 'true',
-      fontSize: localStorage.getItem('btc_v9_font') || 'large',
-      loupeEnabled: localStorage.getItem('btc_v9_loupe') !== 'false',
+      source: localStorage.getItem('btc_v10_source') || 'okx_spot',
+      theme: localStorage.getItem('btc_v10_theme') || 'dark',
+      levelsMode: localStorage.getItem('btc_v10_levels') || 'fib',
+      alertEnabled: localStorage.getItem('btc_v10_alert') === 'true',
+      fontSize: localStorage.getItem('btc_v10_font') || 'large',
+      loupeEnabled: localStorage.getItem('btc_v10_loupe') !== 'false',
       selectedMonth: 'current',
       drawMode: false
     };
+
+    // ================= متغيرات التكبير باللمس والتحريك =================
+    let viewZoom = 1;
+    let viewPanX = 0;
+    let viewPanY = 0;
+    let boardW = 300;
+    let boardH = 240;
+
+    const activePointers = new Map(); // لتتبع الإصبعين في التاتش
+    let pinchState = null;            // { startDist, startMidX, startMidY, startZoom, startPanX, startPanY }
+    let panDrag = null;               // { pointerId, startX, startY, startPanX, startPanY }
 
     let drawnLines = [];
     let draftLine = null;
@@ -493,7 +513,7 @@
     let monthlyCandle = null;
     let layoutZones = [];
     let currentScale = { minP: 0, maxP: 1, plotTop: 0, plotBottom: 1, plotW: 1, axisW: 118 };
-    let hoverPos = null;
+    let hoverPos = null; // بإحداثيات الشارت الداخلية
 
     let audioCtx = null;
     let prevLivePrice = null;
@@ -506,6 +526,46 @@
     const tooltipEl = document.getElementById('tooltip');
     const alertBannerEl = document.getElementById('alertBanner');
     const drawHintEl = document.getElementById('drawHint');
+    const resetZoomBtn = document.getElementById('btnResetZoom');
+
+    function clampPan() {
+      const minPanX = boardW * (1 - viewZoom);
+      const minPanY = boardH * (1 - viewZoom);
+      viewPanX = Math.min(0, Math.max(minPanX, viewPanX));
+      viewPanY = Math.min(0, Math.max(minPanY, viewPanY));
+    }
+
+    function updateZoomButton() {
+      if (viewZoom > 1.02) {
+        resetZoomBtn.style.display = 'inline-block';
+        resetZoomBtn.textContent = `${Math.round(viewZoom * 100)}% ↺`;
+      } else {
+        resetZoomBtn.style.display = 'none';
+      }
+    }
+
+    function resetZoom() {
+      playClick();
+      viewZoom = 1;
+      viewPanX = 0;
+      viewPanY = 0;
+      updateZoomButton();
+      drawChart();
+    }
+
+    function screenToChart(sx, sy) {
+      return {
+        x: (sx - viewPanX) / viewZoom,
+        y: (sy - viewPanY) / viewZoom
+      };
+    }
+
+    function chartToScreen(cx, cy) {
+      return {
+        x: cx * viewZoom + viewPanX,
+        y: cy * viewZoom + viewPanY
+      };
+    }
 
     function populateMonthSelect() {
       const sel = document.getElementById('monthSelect');
@@ -556,7 +616,7 @@
     }
 
     function getLinesStorageKey() {
-      return `btc_v9_lines_${state.selectedMonth}`;
+      return `btc_v10_lines_${state.selectedMonth}`;
     }
 
     function loadLinesForSelectedMonth() {
@@ -731,17 +791,17 @@
       return maxP - ratio * (maxP - minP);
     }
 
-    function screenToLogical(x, y) {
+    function chartPointToLogical(cx, cy) {
       const { plotW, plotTop, plotBottom } = currentScale;
-      const clampedX = Math.max(0, Math.min(plotW, x));
-      const clampedY = Math.max(plotTop, Math.min(plotBottom, y));
+      const clampedX = Math.max(0, Math.min(plotW, cx));
+      const clampedY = Math.max(plotTop, Math.min(plotBottom, cy));
       return {
         xNorm: clampedX / Math.max(plotW, 1),
         price: yToPrice(clampedY)
       };
     }
 
-    function logicalToScreen(pt) {
+    function logicalToChart(pt) {
       return {
         x: pt.xNorm * currentScale.plotW,
         y: priceToY(pt.price)
@@ -758,21 +818,21 @@
       return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
     }
 
-    function hitTestLines(mx, my) {
-      const handleRadius = 20;
-      const lineRadius = 11;
+    function hitTestLines(cx, cy) {
+      const handleRadius = 20 / viewZoom;
+      const lineRadius = 11 / viewZoom;
 
       for (let i = drawnLines.length - 1; i >= 0; i--) {
-        const s1 = logicalToScreen(drawnLines[i].p1);
-        const s2 = logicalToScreen(drawnLines[i].p2);
-        if (Math.hypot(mx - s1.x, my - s1.y) <= handleRadius) return { lineIndex: i, target: 'p1' };
-        if (Math.hypot(mx - s2.x, my - s2.y) <= handleRadius) return { lineIndex: i, target: 'p2' };
+        const s1 = logicalToChart(drawnLines[i].p1);
+        const s2 = logicalToChart(drawnLines[i].p2);
+        if (Math.hypot(cx - s1.x, cy - s1.y) <= handleRadius) return { lineIndex: i, target: 'p1' };
+        if (Math.hypot(cx - s2.x, cy - s2.y) <= handleRadius) return { lineIndex: i, target: 'p2' };
       }
 
       for (let i = drawnLines.length - 1; i >= 0; i--) {
-        const s1 = logicalToScreen(drawnLines[i].p1);
-        const s2 = logicalToScreen(drawnLines[i].p2);
-        if (distToSegment(mx, my, s1.x, s1.y, s2.x, s2.y) <= lineRadius) return { lineIndex: i, target: 'line' };
+        const s1 = logicalToChart(drawnLines[i].p1);
+        const s2 = logicalToChart(drawnLines[i].p2);
+        if (distToSegment(cx, cy, s1.x, s1.y, s2.x, s2.y) <= lineRadius) return { lineIndex: i, target: 'line' };
       }
       return null;
     }
@@ -841,15 +901,15 @@
     }
 
     function drawPointToPointLine(line, isDraft, isDark, fibFont) {
-      const s1 = logicalToScreen(line.p1);
-      const s2 = logicalToScreen(line.p2);
+      const s1 = logicalToChart(line.p1);
+      const s2 = logicalToChart(line.p2);
       const diff = line.p2.price - line.p1.price;
       const pct = (diff / Math.max(line.p1.price, 0.01)) * 100;
       const lineColor = isDraft ? '#fde047' : (diff >= 0 ? '#34d399' : '#fb7185');
 
       ctx.save();
       ctx.strokeStyle = isDark ? 'rgba(0, 0, 0, 0.65)' : 'rgba(255, 255, 255, 0.75)';
-      ctx.lineWidth = 5.5;
+      ctx.lineWidth = 5.5 / Math.sqrt(viewZoom);
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(s1.x, s1.y);
@@ -857,7 +917,7 @@
       ctx.stroke();
 
       ctx.strokeStyle = lineColor;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3 / Math.sqrt(viewZoom);
       if (isDraft) ctx.setLineDash([8, 5]);
       ctx.beginPath();
       ctx.moveTo(s1.x, s1.y);
@@ -866,10 +926,10 @@
       ctx.setLineDash([]);
 
       const angle = Math.atan2(s2.y - s1.y, s2.x - s1.x);
-      if (Math.hypot(s2.x - s1.x, s2.y - s1.y) > 22) {
-        const arrowLen = 13;
-        const tipX = s2.x - Math.cos(angle) * 9;
-        const tipY = s2.y - Math.sin(angle) * 9;
+      if (Math.hypot(s2.x - s1.x, s2.y - s1.y) > 20 / viewZoom) {
+        const arrowLen = 13 / Math.sqrt(viewZoom);
+        const tipX = s2.x - Math.cos(angle) * (9 / Math.sqrt(viewZoom));
+        const tipY = s2.y - Math.sin(angle) * (9 / Math.sqrt(viewZoom));
         ctx.fillStyle = lineColor;
         ctx.beginPath();
         ctx.moveTo(tipX, tipY);
@@ -879,12 +939,13 @@
         ctx.fill();
       }
 
+      const handleR = 8 / Math.sqrt(viewZoom);
       const drawHandle = (pt, fill) => {
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 8, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, handleR, 0, Math.PI * 2);
         ctx.fillStyle = fill;
         ctx.fill();
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.2 / Math.sqrt(viewZoom);
         ctx.strokeStyle = '#ffffff';
         ctx.stroke();
       };
@@ -896,19 +957,20 @@
       const sign = diff >= 0 ? '+' : '';
       const infoTxt = `${sign}${formatPrice(diff, 0)}$ (${sign}${pct.toFixed(2)}%)`;
 
-      ctx.font = `900 ${fibFont}px Cairo, sans-serif`;
+      const scaledFont = fibFont / Math.sqrt(viewZoom);
+      ctx.font = `900 ${scaledFont}px Cairo, sans-serif`;
       ctx.direction = 'ltr';
-      const tw = ctx.measureText(infoTxt).width + 18;
-      const th = fibFont + 12;
+      const tw = ctx.measureText(infoTxt).width + 16 / Math.sqrt(viewZoom);
+      const th = scaledFont + 10 / Math.sqrt(viewZoom);
 
       const bx = Math.max(6, Math.min(currentScale.plotW - tw - 6, midX - tw / 2));
-      const by = Math.max(currentScale.plotTop + 4, Math.min(currentScale.plotBottom - th - 4, midY - th - 6));
+      const by = Math.max(currentScale.plotTop + 4, Math.min(currentScale.plotBottom - th - 4, midY - th - 5));
 
       ctx.fillStyle = isDark ? 'rgba(6, 10, 18, 0.94)' : 'rgba(255, 255, 255, 0.96)';
-      drawRoundRect(ctx, bx, by, tw, th, 7);
+      drawRoundRect(ctx, bx, by, tw, th, 6 / Math.sqrt(viewZoom));
       ctx.fill();
       ctx.strokeStyle = lineColor;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 1.6 / Math.sqrt(viewZoom);
       ctx.stroke();
 
       ctx.fillStyle = lineColor;
@@ -919,23 +981,22 @@
       ctx.restore();
     }
 
-    // ================= عدسة التكبير الدائرية أثناء الرسم والتحريك =================
-    function drawMagnifierLoupe(targetX, targetY, dpr, isDark, isCompact) {
+    // عدسة التكبير الدائرية (ترسم بإحداثيات الشاشة دائماً)
+    function drawMagnifierLoupe(chartTargetX, chartTargetY, dpr, isDark, isCompact) {
+      const screenPt = chartToScreen(chartTargetX, chartTargetY);
+      const targetX = screenPt.x;
+      const targetY = screenPt.y;
+
       const zoom = 3.0;
       const radius = isCompact ? 58 : 70;
-      const { plotTop, plotBottom, plotW } = currentScale;
 
-      // وضع العدسة فوق مكان اللمس/المؤشر حتى لا يغطيها الإصبع، وتنقلب للأسفل لو اقتربت من السقف
       let cx = targetX;
       let cy = targetY - radius - 34;
 
-      if (cy - radius < plotTop + 4) {
-        cy = targetY + radius + 34;
-      }
-      cx = Math.max(radius + 8, Math.min(plotW - radius - 8, cx));
-      cy = Math.max(plotTop + radius + 6, Math.min(plotBottom - radius - 6, cy));
+      if (cy - radius < 8) cy = targetY + radius + 34;
+      cx = Math.max(radius + 8, Math.min(boardW - radius - 8, cx));
+      cy = Math.max(radius + 8, Math.min(boardH - radius - 8, cy));
 
-      // المنطقة المنسوخة من الشارت بالبكسل الفعلي (dpr)
       const srcHalf = radius / zoom;
       const sx = (targetX - srcHalf) * dpr;
       const sy = (targetY - srcHalf) * dpr;
@@ -943,8 +1004,8 @@
       const sh = (srcHalf * 2) * dpr;
 
       ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // ظل خارجي بارز للعدسة
       ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
       ctx.shadowBlur = 22;
       ctx.shadowOffsetY = 8;
@@ -954,7 +1015,6 @@
       ctx.fill();
       ctx.shadowColor = 'transparent';
 
-      // قص الدائرة ورسم الصورة المكبّرة ×3 بداخلها
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -964,7 +1024,6 @@
       ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
       ctx.drawImage(canvas, sx, sy, sw, sh, cx - radius, cy - radius, radius * 2, radius * 2);
 
-      // علامة تصويب دقيقة (+) في مركز العدسة
       ctx.strokeStyle = '#fde047';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -982,8 +1041,7 @@
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
-      // شريط السعر الدقيق أسفل داخل العدسة
-      const exactPrice = yToPrice(targetY);
+      const exactPrice = yToPrice(chartTargetY);
       const priceTxt = '$' + formatPrice(exactPrice, 1);
       ctx.fillStyle = isDark ? 'rgba(6, 10, 18, 0.88)' : 'rgba(15, 23, 42, 0.88)';
       ctx.fillRect(cx - radius, cy + radius - 26, radius * 2, 26);
@@ -997,7 +1055,6 @@
 
       ctx.restore();
 
-      // إطار العدسة الذهبي اللامع
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.lineWidth = 3.5;
@@ -1015,8 +1072,10 @@
 
     function drawChart() {
       const rect = board.getBoundingClientRect();
-      const W = Math.max(300, Math.floor(rect.width));
-      const H = Math.max(240, Math.floor(rect.height));
+      boardW = Math.max(300, Math.floor(rect.width));
+      boardH = Math.max(240, Math.floor(rect.height));
+      const W = boardW;
+      const H = boardH;
       const dpr = window.devicePixelRatio || 1;
 
       if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
@@ -1024,7 +1083,7 @@
         canvas.height = Math.floor(H * dpr);
       }
 
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      clampPan();
 
       const isDark = state.theme === 'dark';
       const bgCol = isDark ? '#09101d' : '#ffffff';
@@ -1033,10 +1092,15 @@
       const textMain = isDark ? '#ffffff' : '#0f172a';
       const textMuted = isDark ? '#cbd5e1' : '#334155';
 
+      // مسح الخلفية بإحداثيات الشاشة
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = bgCol;
       ctx.fillRect(0, 0, W, H);
 
       if (!monthlyCandle) return;
+
+      // تطبيق مصفوفة التكبير والتحريك باللمس بدقة متجهة عالية
+      ctx.setTransform(dpr * viewZoom, 0, 0, dpr * viewZoom, viewPanX * dpr, viewPanY * dpr);
 
       const isCompact = W < 720;
       const isXL = state.fontSize === 'xlarge';
@@ -1302,13 +1366,13 @@
       drawnLines.forEach(line => drawPointToPointLine(line, false, isDark, fibFont));
       if (draftLine) drawPointToPointLine(draftLine, true, isDark, fibFont);
 
-      if (hoverPos && hoverPos.x >= 0 && hoverPos.x <= plotW && hoverPos.y >= plotTop && hoverPos.y <= plotBottom) {
+      if (hoverPos && !pinchState && !panDrag && hoverPos.x >= 0 && hoverPos.x <= plotW && hoverPos.y >= plotTop && hoverPos.y <= plotBottom) {
         const hY = Math.round(hoverPos.y) + 0.5;
         const hoveredPrice = yToPrice(hoverPos.y);
 
         ctx.save();
         ctx.strokeStyle = isDark ? 'rgba(248, 250, 252, 0.5)' : 'rgba(15, 23, 42, 0.5)';
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.2 / viewZoom;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
         ctx.moveTo(0, hY);
@@ -1332,7 +1396,8 @@
             ctx.moveTo(vX, plotTop);
             ctx.lineTo(vX, plotBottom);
             ctx.stroke();
-            showTooltip(zone.tf, nearest.c, hoverPos.x, hoverPos.y, W, H, exactLow, exactHigh, axisW);
+            const sp = chartToScreen(hoverPos.x, hoverPos.y);
+            showTooltip(zone.tf, nearest.c, sp.x, sp.y, W, H, exactLow, exactHigh);
           } else {
             tooltipEl.style.display = 'none';
           }
@@ -1358,13 +1423,13 @@
       }
 
       // تشغيل عدسة التكبير فوق آخر طبقة أثناء الرسم أو تحريك النقاط
-      if (state.loupeEnabled) {
+      if (state.loupeEnabled && !pinchState && !panDrag) {
         let loupeTarget = null;
         if (activeDrag && (activeDrag.target === 'p1' || activeDrag.target === 'p2')) {
           const line = drawnLines[activeDrag.lineIndex];
-          loupeTarget = logicalToScreen(activeDrag.target === 'p1' ? line.p1 : line.p2);
+          loupeTarget = logicalToChart(activeDrag.target === 'p1' ? line.p1 : line.p2);
         } else if (draftLine) {
-          loupeTarget = logicalToScreen(draftLine.p2);
+          loupeTarget = logicalToChart(draftLine.p2);
         } else if (state.drawMode && hoverPos && hoverPos.x >= 0 && hoverPos.x <= plotW && hoverPos.y >= plotTop && hoverPos.y <= plotBottom) {
           loupeTarget = hoverPos;
         }
@@ -1375,7 +1440,7 @@
       }
     }
 
-    function showTooltip(tf, c, mx, my, W, H, minP, maxP, axisW) {
+    function showTooltip(tf, c, sx, sy, W, H, minP, maxP) {
       const pct = ((c.close - c.open) / c.open) * 100;
       const pctColor = pct >= 0 ? '#10b981' : '#ef4444';
       const posPct = ((c.close - minP) / Math.max(maxP - minP, 1)) * 100;
@@ -1401,58 +1466,88 @@
       const tw = tooltipEl.offsetWidth || 255;
       const th = tooltipEl.offsetHeight || 130;
 
-      let left = mx + 14;
-      if (left + tw > W - axisW - 8) left = mx - tw - 14;
+      let left = sx + 14;
+      if (left + tw > W - 12) left = sx - tw - 14;
       if (left < 8) left = 8;
 
-      let top = my - th / 2;
-      if (top < 50) top = 50;
-      if (top + th > H - 40) top = H - th - 40;
+      let top = sy - th / 2;
+      if (top < 12) top = 12;
+      if (top + th > H - 12) top = H - th - 12;
 
       tooltipEl.style.left = left + 'px';
       tooltipEl.style.top = top + 'px';
     }
 
-    // ================= أحداث الرسم والتحريك =================
-    function getCanvasPoint(e) {
+    // ================= أحداث التاتش (تكبير بإصبعين + تحريك + رسم خط) =================
+    function getScreenPoint(e) {
       const rect = canvas.getBoundingClientRect();
       return { x: e.clientX - rect.left, y: e.clientY - rect.top };
     }
 
     canvas.addEventListener('pointerdown', (e) => {
       if (!monthlyCandle) return;
-      const pt = getCanvasPoint(e);
-      if (pt.x > currentScale.plotW || pt.y < currentScale.plotTop || pt.y > currentScale.plotBottom) return;
+      const sp = getScreenPoint(e);
+      activePointers.set(e.pointerId, sp);
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
 
-      hoverPos = pt;
+      // إذا وضع المستخدم إصبعين معاً -> بدء التكبير باللمس (Pinch-to-Zoom)
+      if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        const dist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+        const midX = (pts[0].x + pts[1].x) / 2;
+        const midY = (pts[0].y + pts[1].y) / 2;
 
-      const hit = hitTestLines(pt.x, pt.y);
+        // إلغاء أي سحب مؤقت بإصبع واحد للانتقال بسلاسة للزوم
+        panDrag = null;
+        activeDrag = null;
+        if (draftLine && !draftLine.dragged) draftLine = null;
+        tooltipEl.style.display = 'none';
+
+        pinchState = {
+          startDist: dist,
+          startMidX: midX,
+          startMidY: midY,
+          startZoom: viewZoom,
+          startPanX: viewPanX,
+          startPanY: viewPanY
+        };
+        drawChart();
+        return;
+      }
+
+      if (activePointers.size > 2) return;
+
+      const cp = screenToChart(sp.x, sp.y);
+      hoverPos = cp;
+
+      // 1) الإمساك بأي نقطة نهاية أو خط مرسوم لتحريكه
+      const hit = hitTestLines(cp.x, cp.y);
       if (hit && !draftLine) {
         const line = drawnLines[hit.lineIndex];
         activeDrag = {
           lineIndex: hit.lineIndex,
           target: hit.target,
-          startX: pt.x,
-          startY: pt.y,
+          startX: cp.x,
+          startY: cp.y,
           origP1: { ...line.p1 },
           origP2: { ...line.p2 }
         };
         activePointerId = e.pointerId;
-        canvas.setPointerCapture(e.pointerId);
         canvas.style.cursor = 'grabbing';
         tooltipEl.style.display = 'none';
         drawChart();
         return;
       }
 
+      // 2) وضع رسم الخط
       if (state.drawMode) {
-        const logical = screenToLogical(pt.x, pt.y);
+        if (cp.x > currentScale.plotW || cp.y < currentScale.plotTop || cp.y > currentScale.plotBottom) return;
+        const logical = chartPointToLogical(cp.x, cp.y);
 
         if (!draftLine) {
           playClick();
-          draftLine = { p1: logical, p2: { ...logical }, startX: pt.x, startY: pt.y, dragged: false };
+          draftLine = { p1: logical, p2: { ...logical }, startX: cp.x, startY: cp.y, dragged: false };
           activePointerId = e.pointerId;
-          canvas.setPointerCapture(e.pointerId);
           drawHintEl.textContent = 'تحرك للنقطة الثانية مع العدسة ثم ارفع إصبعك لتثبيت الخط';
           drawChart();
         } else {
@@ -1461,26 +1556,74 @@
           draftLine = null;
           saveLines();
           playClick();
-          drawHintEl.textContent = 'تم رسم الخط! يمكنك سحب أي نقطة لتحريكها بالعدسة أو رسم خط جديد';
+          drawHintEl.textContent = 'تم رسم الخط! يمكنك سحب أي نقطة أو التكبير بإصبعين';
           drawChart();
         }
+        return;
+      }
+
+      // 3) إذا كان الشارت مكبّراً (ولسنا في وضع الرسم) -> سحب وتحريك الشارت بإصبع واحد
+      if (viewZoom > 1.02) {
+        panDrag = {
+          pointerId: e.pointerId,
+          startX: sp.x,
+          startY: sp.y,
+          startPanX: viewPanX,
+          startPanY: viewPanY
+        };
+        canvas.style.cursor = 'grabbing';
+        tooltipEl.style.display = 'none';
       }
     });
 
     canvas.addEventListener('pointermove', (e) => {
       if (!monthlyCandle) return;
-      const pt = getCanvasPoint(e);
-      hoverPos = pt;
+      const sp = getScreenPoint(e);
+      if (activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, sp);
+      }
+
+      // معالجة التكبير والتحريك بإصبعين
+      if (pinchState && activePointers.size >= 2) {
+        const pts = Array.from(activePointers.values());
+        const dist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+        const midX = (pts[0].x + pts[1].x) / 2;
+        const midY = (pts[0].y + pts[1].y) / 2;
+
+        const newZoom = Math.max(1, Math.min(6, pinchState.startZoom * (dist / pinchState.startDist)));
+        const chartMidX = (pinchState.startMidX - pinchState.startPanX) / pinchState.startZoom;
+        const chartMidY = (pinchState.startMidY - pinchState.startPanY) / pinchState.startZoom;
+
+        viewZoom = newZoom;
+        viewPanX = midX - chartMidX * newZoom;
+        viewPanY = midY - chartMidY * newZoom;
+        clampPan();
+        updateZoomButton();
+        drawChart();
+        return;
+      }
+
+      // تحريك الشارت المكبّر بإصبع واحد
+      if (panDrag && panDrag.pointerId === e.pointerId) {
+        viewPanX = panDrag.startPanX + (sp.x - panDrag.startX);
+        viewPanY = panDrag.startPanY + (sp.y - panDrag.startY);
+        clampPan();
+        drawChart();
+        return;
+      }
+
+      const cp = screenToChart(sp.x, sp.y);
+      hoverPos = cp;
 
       if (activeDrag) {
         const line = drawnLines[activeDrag.lineIndex];
         if (activeDrag.target === 'p1') {
-          line.p1 = screenToLogical(pt.x, pt.y);
+          line.p1 = chartPointToLogical(cp.x, cp.y);
         } else if (activeDrag.target === 'p2') {
-          line.p2 = screenToLogical(pt.x, pt.y);
+          line.p2 = chartPointToLogical(cp.x, cp.y);
         } else if (activeDrag.target === 'line') {
-          const dxNorm = (pt.x - activeDrag.startX) / Math.max(currentScale.plotW, 1);
-          const dPrice = yToPrice(pt.y) - yToPrice(activeDrag.startY);
+          const dxNorm = (cp.x - activeDrag.startX) / Math.max(currentScale.plotW, 1);
+          const dPrice = yToPrice(cp.y) - yToPrice(activeDrag.startY);
           line.p1 = { xNorm: Math.max(0, Math.min(1, activeDrag.origP1.xNorm + dxNorm)), price: activeDrag.origP1.price + dPrice };
           line.p2 = { xNorm: Math.max(0, Math.min(1, activeDrag.origP2.xNorm + dxNorm)), price: activeDrag.origP2.price + dPrice };
         }
@@ -1489,24 +1632,35 @@
       }
 
       if (draftLine) {
-        if (Math.hypot(pt.x - draftLine.startX, pt.y - draftLine.startY) > 14) draftLine.dragged = true;
-        draftLine.p2 = screenToLogical(pt.x, pt.y);
+        if (Math.hypot(cp.x - draftLine.startX, cp.y - draftLine.startY) > 12 / viewZoom) draftLine.dragged = true;
+        draftLine.p2 = chartPointToLogical(cp.x, cp.y);
         drawChart();
         return;
       }
 
-      const hit = hitTestLines(pt.x, pt.y);
-      canvas.style.cursor = hit ? 'grab' : 'crosshair';
+      const hit = hitTestLines(cp.x, cp.y);
+      canvas.style.cursor = hit ? 'grab' : (viewZoom > 1.02 && !state.drawMode ? 'grab' : 'crosshair');
       drawChart();
     });
 
-    canvas.addEventListener('pointerup', (e) => {
-      if (activeDrag) {
+    function handlePointerEnd(e) {
+      activePointers.delete(e.pointerId);
+      try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+
+      if (pinchState && activePointers.size < 2) {
+        pinchState = null;
+        drawChart();
+      }
+
+      if (panDrag && panDrag.pointerId === e.pointerId) {
+        panDrag = null;
+        canvas.style.cursor = 'crosshair';
+        drawChart();
+      }
+
+      if (activeDrag && activePointerId === e.pointerId) {
         activeDrag = null;
-        if (activePointerId !== null) {
-          try { canvas.releasePointerCapture(activePointerId); } catch (err) {}
-          activePointerId = null;
-        }
+        activePointerId = null;
         canvas.style.cursor = 'crosshair';
         saveLines();
         playClick();
@@ -1514,33 +1668,58 @@
         return;
       }
 
-      if (draftLine && draftLine.dragged) {
-        const pt = getCanvasPoint(e);
-        draftLine.p2 = screenToLogical(pt.x, pt.y);
+      if (draftLine && draftLine.dragged && activePointerId === e.pointerId) {
+        const sp = getScreenPoint(e);
+        const cp = screenToChart(sp.x, sp.y);
+        draftLine.p2 = chartPointToLogical(cp.x, cp.y);
         drawnLines.push({ p1: draftLine.p1, p2: draftLine.p2 });
         draftLine = null;
-        if (activePointerId !== null) {
-          try { canvas.releasePointerCapture(activePointerId); } catch (err) {}
-          activePointerId = null;
-        }
+        activePointerId = null;
         saveLines();
         playClick();
-        drawHintEl.textContent = 'تم رسم الخط! يمكنك سحب أي نقطة لتحريكها بالعدسة أو رسم خط جديد';
+        drawHintEl.textContent = 'تم رسم الخط! يمكنك سحب أي نقطة أو التكبير بإصبعين';
         drawChart();
       }
-    });
+    }
+
+    canvas.addEventListener('pointerup', handlePointerEnd);
+    canvas.addEventListener('pointercancel', handlePointerEnd);
 
     canvas.addEventListener('pointerleave', () => {
-      if (!activeDrag && !draftLine) {
+      if (!activeDrag && !draftLine && !pinchState && !panDrag) {
         hoverPos = null;
         drawChart();
       }
     });
 
+    // دعم عجلة الماوس للتكبير والتصغير على الكمبيوتر
+    canvas.addEventListener('wheel', (e) => {
+      if (!monthlyCandle) return;
+      e.preventDefault();
+      const sp = getScreenPoint(e);
+      const factor = e.deltaY < 0 ? 1.18 : 0.85;
+      const newZoom = Math.max(1, Math.min(6, viewZoom * factor));
+
+      const chartX = (sp.x - viewPanX) / viewZoom;
+      const chartY = (sp.y - viewPanY) / viewZoom;
+
+      viewZoom = newZoom;
+      viewPanX = sp.x - chartX * newZoom;
+      viewPanY = sp.y - chartY * newZoom;
+      clampPan();
+      updateZoomButton();
+      drawChart();
+    }, { passive: false });
+
+    // نقرة مزدوجة لإرجاع الزوم 100% بسرعة (عند عدم الرسم)
+    canvas.addEventListener('dblclick', () => {
+      if (!state.drawMode && viewZoom > 1.02) resetZoom();
+    });
+
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && draftLine) {
         draftLine = null;
-        drawHintEl.textContent = 'اضغط واسحب من نقطة لنقطة — العدسة تكبّر مكان التصويب تلقائياً';
+        drawHintEl.textContent = 'اضغط واسحب من نقطة لنقطة — ويمكنك التكبير بإصبعين في أي وقت';
         drawChart();
       }
     });
@@ -1554,7 +1733,7 @@
       btn.textContent = state.drawMode ? 'إيقاف الرسم ✓' : 'رسم خط ✏️';
       board.classList.toggle('drawing-active', state.drawMode);
       drawHintEl.style.display = state.drawMode ? 'block' : 'none';
-      drawHintEl.textContent = 'اضغط واسحب من نقطة لنقطة — العدسة تكبّر مكان التصويب تلقائياً';
+      drawHintEl.textContent = 'اضغط واسحب من نقطة لنقطة — ويمكنك التكبير بإصبعين في أي وقت';
       if (state.drawMode) tooltipEl.style.display = 'none';
       drawChart();
     }
@@ -1562,7 +1741,7 @@
     function toggleLoupe() {
       playClick();
       state.loupeEnabled = !state.loupeEnabled;
-      localStorage.setItem('btc_v9_loupe', String(state.loupeEnabled));
+      localStorage.setItem('btc_v10_loupe', String(state.loupeEnabled));
       applyLoupeUI();
       drawChart();
     }
@@ -1784,7 +1963,7 @@
     function toggleAlert() {
       ensureAudioContext();
       state.alertEnabled = !state.alertEnabled;
-      localStorage.setItem('btc_v9_alert', String(state.alertEnabled));
+      localStorage.setItem('btc_v10_alert', String(state.alertEnabled));
       applyAlertUI();
 
       if (state.alertEnabled) {
@@ -1809,7 +1988,7 @@
     function toggleFontSize() {
       playClick();
       state.fontSize = state.fontSize === 'large' ? 'xlarge' : 'large';
-      localStorage.setItem('btc_v9_font', state.fontSize);
+      localStorage.setItem('btc_v10_font', state.fontSize);
       applyFontUI();
       drawChart();
     }
@@ -1825,7 +2004,7 @@
     function toggleTheme() {
       playClick();
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('btc_v9_theme', state.theme);
+      localStorage.setItem('btc_v10_theme', state.theme);
       applyThemeUI();
       drawChart();
     }
@@ -1855,7 +2034,7 @@
 
     document.getElementById('sourceSelect').addEventListener('change', (e) => {
       state.source = e.target.value;
-      localStorage.setItem('btc_v9_source', state.source);
+      localStorage.setItem('btc_v10_source', state.source);
       prevLivePrice = null;
       refreshAll(true);
       fetchLivePrice();
@@ -1864,7 +2043,7 @@
     document.getElementById('levelsSelect').addEventListener('change', (e) => {
       playClick();
       state.levelsMode = e.target.value;
-      localStorage.setItem('btc_v9_levels', state.levelsMode);
+      localStorage.setItem('btc_v10_levels', state.levelsMode);
       drawChart();
     });
 
