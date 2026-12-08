@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>بيتكوين | شارت موحد + أرشيف الشهور الفائتة</title>
+  <title>بيتكوين | شارت موحد + عدسة تكبير للرسم</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" rel="stylesheet">
@@ -166,7 +166,6 @@
       border-color: var(--accent);
     }
 
-    /* تمييز قائمة الشهور الفائتة لسهولة الوصول إليها */
     #monthSelect {
       border-color: rgba(56, 189, 248, 0.65);
       color: #38bdf8;
@@ -189,6 +188,17 @@
       border-color: #fde047;
       color: #ffffff;
       box-shadow: 0 0 14px rgba(247, 147, 26, 0.55);
+    }
+
+    #btnLoupe.loupe-on {
+      background: rgba(192, 132, 252, 0.2);
+      border-color: #c084fc;
+      color: #e9d5ff;
+    }
+
+    body.light #btnLoupe.loupe-on {
+      color: #6d28d9;
+      border-color: #7c3aed;
     }
 
     #btnAlert.alert-on {
@@ -412,10 +422,10 @@
     </div>
 
     <div class="controls">
-      <!-- قائمة الشهور الفائتة -->
       <select id="monthSelect" title="اختر الشهر المطلوب عرضه"></select>
 
       <button id="btnDraw" onclick="toggleDrawMode()">رسم خط ✏️</button>
+      <button id="btnLoupe" onclick="toggleLoupe()" title="عدسة تكبير أثناء الرسم">عدسة: مفعلة 🔍</button>
       <button id="btnUndo" onclick="undoLastLine()" title="حذف آخر خط" style="display:none;">تراجع ↩</button>
       <button id="btnClear" class="danger-btn" onclick="clearAllLines()" title="مسح جميع الخطوط" style="display:none;">مسح 🗑️</button>
 
@@ -443,7 +453,7 @@
     <div class="board" id="board">
       <canvas id="chartCanvas"></canvas>
       <div id="alertBanner" onclick="hideAlertBanner()" title="اضغط للإخفاء"></div>
-      <div id="drawHint">اضغط واسحب من نقطة لنقطة — أو اضغط النقطة الأولى ثم الثانية</div>
+      <div id="drawHint">اضغط واسحب من نقطة لنقطة — العدسة تكبّر مكان التصويب تلقائياً</div>
       <div id="loader">جاري تحميل الشمعات...</div>
       <div id="tooltip"></div>
     </div>
@@ -464,12 +474,13 @@
     ];
 
     const state = {
-      source: localStorage.getItem('btc_v8_source') || 'okx_spot',
-      theme: localStorage.getItem('btc_v8_theme') || 'dark',
-      levelsMode: localStorage.getItem('btc_v8_levels') || 'fib',
-      alertEnabled: localStorage.getItem('btc_v8_alert') === 'true',
-      fontSize: localStorage.getItem('btc_v8_font') || 'large',
-      selectedMonth: 'current', // 'current' أو 'YYYY-MM'
+      source: localStorage.getItem('btc_v9_source') || 'okx_spot',
+      theme: localStorage.getItem('btc_v9_theme') || 'dark',
+      levelsMode: localStorage.getItem('btc_v9_levels') || 'fib',
+      alertEnabled: localStorage.getItem('btc_v9_alert') === 'true',
+      fontSize: localStorage.getItem('btc_v9_font') || 'large',
+      loupeEnabled: localStorage.getItem('btc_v9_loupe') !== 'false',
+      selectedMonth: 'current',
       drawMode: false
     };
 
@@ -496,7 +507,6 @@
     const alertBannerEl = document.getElementById('alertBanner');
     const drawHintEl = document.getElementById('drawHint');
 
-    // بناء قائمة الشهر الحالي + آخر 24 شهراً سابقاً
     function populateMonthSelect() {
       const sel = document.getElementById('monthSelect');
       sel.innerHTML = '';
@@ -545,9 +555,8 @@
       };
     }
 
-    // حفظ وتحميل الخطوط المرسومة لكل شهر على حدة
     function getLinesStorageKey() {
-      return `btc_v8_lines_${state.selectedMonth}`;
+      return `btc_v9_lines_${state.selectedMonth}`;
     }
 
     function loadLinesForSelectedMonth() {
@@ -907,24 +916,99 @@
       ctx.textBaseline = 'middle';
       ctx.fillText(infoTxt, bx + tw / 2, by + th / 2 + 1);
 
-      if (isDraft || activeDrag) {
-        const drawEndTag = (sx, sy, priceVal, col) => {
-          const pTxt = '$' + formatPrice(priceVal, 0);
-          ctx.font = `900 ${Math.max(11, fibFont - 1)}px Cairo, sans-serif`;
-          const pw = ctx.measureText(pTxt).width + 12;
-          const ph = fibFont + 8;
-          const px = Math.max(4, Math.min(currentScale.plotW - pw - 4, sx - pw / 2));
-          const py = sy - ph - 12 < currentScale.plotTop ? sy + 14 : sy - ph - 12;
+      ctx.restore();
+    }
 
-          ctx.fillStyle = col;
-          drawRoundRect(ctx, px, py, pw, ph, 5);
-          ctx.fill();
-          ctx.fillStyle = '#0b1220';
-          ctx.fillText(pTxt, px + pw / 2, py + ph / 2 + 1);
-        };
-        drawEndTag(s1.x, s1.y, line.p1.price, '#f7931a');
-        drawEndTag(s2.x, s2.y, line.p2.price, lineColor);
+    // ================= عدسة التكبير الدائرية أثناء الرسم والتحريك =================
+    function drawMagnifierLoupe(targetX, targetY, dpr, isDark, isCompact) {
+      const zoom = 3.0;
+      const radius = isCompact ? 58 : 70;
+      const { plotTop, plotBottom, plotW } = currentScale;
+
+      // وضع العدسة فوق مكان اللمس/المؤشر حتى لا يغطيها الإصبع، وتنقلب للأسفل لو اقتربت من السقف
+      let cx = targetX;
+      let cy = targetY - radius - 34;
+
+      if (cy - radius < plotTop + 4) {
+        cy = targetY + radius + 34;
       }
+      cx = Math.max(radius + 8, Math.min(plotW - radius - 8, cx));
+      cy = Math.max(plotTop + radius + 6, Math.min(plotBottom - radius - 6, cy));
+
+      // المنطقة المنسوخة من الشارت بالبكسل الفعلي (dpr)
+      const srcHalf = radius / zoom;
+      const sx = (targetX - srcHalf) * dpr;
+      const sy = (targetY - srcHalf) * dpr;
+      const sw = (srcHalf * 2) * dpr;
+      const sh = (srcHalf * 2) * dpr;
+
+      ctx.save();
+
+      // ظل خارجي بارز للعدسة
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 8;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = isDark ? '#09101d' : '#ffffff';
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+
+      // قص الدائرة ورسم الصورة المكبّرة ×3 بداخلها
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.clip();
+
+      ctx.fillStyle = isDark ? '#09101d' : '#ffffff';
+      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+      ctx.drawImage(canvas, sx, sy, sw, sh, cx - radius, cy - radius, radius * 2, radius * 2);
+
+      // علامة تصويب دقيقة (+) في مركز العدسة
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 18, cy);
+      ctx.lineTo(cx + 18, cy);
+      ctx.moveTo(cx, cy - 18);
+      ctx.lineTo(cx, cy + 18);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#f7931a';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // شريط السعر الدقيق أسفل داخل العدسة
+      const exactPrice = yToPrice(targetY);
+      const priceTxt = '$' + formatPrice(exactPrice, 1);
+      ctx.fillStyle = isDark ? 'rgba(6, 10, 18, 0.88)' : 'rgba(15, 23, 42, 0.88)';
+      ctx.fillRect(cx - radius, cy + radius - 26, radius * 2, 26);
+
+      ctx.fillStyle = '#fde047';
+      ctx.font = `900 ${isCompact ? 12 : 13.5}px Cairo, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.direction = 'ltr';
+      ctx.fillText(priceTxt, cx, cy + radius - 12);
+
+      ctx.restore();
+
+      // إطار العدسة الذهبي اللامع
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#f7931a';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius + 2, 0, Math.PI * 2);
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.stroke();
 
       ctx.restore();
     }
@@ -1272,6 +1356,23 @@
       } else {
         tooltipEl.style.display = 'none';
       }
+
+      // تشغيل عدسة التكبير فوق آخر طبقة أثناء الرسم أو تحريك النقاط
+      if (state.loupeEnabled) {
+        let loupeTarget = null;
+        if (activeDrag && (activeDrag.target === 'p1' || activeDrag.target === 'p2')) {
+          const line = drawnLines[activeDrag.lineIndex];
+          loupeTarget = logicalToScreen(activeDrag.target === 'p1' ? line.p1 : line.p2);
+        } else if (draftLine) {
+          loupeTarget = logicalToScreen(draftLine.p2);
+        } else if (state.drawMode && hoverPos && hoverPos.x >= 0 && hoverPos.x <= plotW && hoverPos.y >= plotTop && hoverPos.y <= plotBottom) {
+          loupeTarget = hoverPos;
+        }
+
+        if (loupeTarget) {
+          drawMagnifierLoupe(loupeTarget.x, loupeTarget.y, dpr, isDark, isCompact);
+        }
+      }
     }
 
     function showTooltip(tf, c, mx, my, W, H, minP, maxP, axisW) {
@@ -1352,7 +1453,7 @@
           draftLine = { p1: logical, p2: { ...logical }, startX: pt.x, startY: pt.y, dragged: false };
           activePointerId = e.pointerId;
           canvas.setPointerCapture(e.pointerId);
-          drawHintEl.textContent = 'تحرك للنقطة الثانية ثم ارفع إصبعك أو اضغط لتثبيت الخط';
+          drawHintEl.textContent = 'تحرك للنقطة الثانية مع العدسة ثم ارفع إصبعك لتثبيت الخط';
           drawChart();
         } else {
           draftLine.p2 = logical;
@@ -1360,7 +1461,7 @@
           draftLine = null;
           saveLines();
           playClick();
-          drawHintEl.textContent = 'تم رسم الخط! يمكنك سحب أي نقطة لتحريكها أو رسم خط جديد';
+          drawHintEl.textContent = 'تم رسم الخط! يمكنك سحب أي نقطة لتحريكها بالعدسة أو رسم خط جديد';
           drawChart();
         }
       }
@@ -1424,7 +1525,7 @@
         }
         saveLines();
         playClick();
-        drawHintEl.textContent = 'تم رسم الخط! يمكنك سحب أي نقطة لتحريكها أو رسم خط جديد';
+        drawHintEl.textContent = 'تم رسم الخط! يمكنك سحب أي نقطة لتحريكها بالعدسة أو رسم خط جديد';
         drawChart();
       }
     });
@@ -1439,7 +1540,7 @@
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && draftLine) {
         draftLine = null;
-        drawHintEl.textContent = 'اضغط واسحب من نقطة لنقطة — أو اضغط النقطة الأولى ثم الثانية';
+        drawHintEl.textContent = 'اضغط واسحب من نقطة لنقطة — العدسة تكبّر مكان التصويب تلقائياً';
         drawChart();
       }
     });
@@ -1453,9 +1554,23 @@
       btn.textContent = state.drawMode ? 'إيقاف الرسم ✓' : 'رسم خط ✏️';
       board.classList.toggle('drawing-active', state.drawMode);
       drawHintEl.style.display = state.drawMode ? 'block' : 'none';
-      drawHintEl.textContent = 'اضغط واسحب من نقطة لنقطة — أو اضغط النقطة الأولى ثم الثانية';
+      drawHintEl.textContent = 'اضغط واسحب من نقطة لنقطة — العدسة تكبّر مكان التصويب تلقائياً';
       if (state.drawMode) tooltipEl.style.display = 'none';
       drawChart();
+    }
+
+    function toggleLoupe() {
+      playClick();
+      state.loupeEnabled = !state.loupeEnabled;
+      localStorage.setItem('btc_v9_loupe', String(state.loupeEnabled));
+      applyLoupeUI();
+      drawChart();
+    }
+
+    function applyLoupeUI() {
+      const btn = document.getElementById('btnLoupe');
+      btn.classList.toggle('loupe-on', state.loupeEnabled);
+      btn.textContent = state.loupeEnabled ? 'عدسة: مفعلة 🔍' : 'عدسة: متوقفة';
     }
 
     function undoLastLine() {
@@ -1473,7 +1588,7 @@
       drawChart();
     }
 
-    // ================= جلب البيانات (للشهر الحالي أو أي شهر سابق) =================
+    // ================= جلب البيانات =================
     function updateHeaderValues() {
       if (!monthlyCandle) return;
       document.getElementById('lblHigh').textContent = '$' + formatPrice(monthlyCandle.high, 1);
@@ -1482,7 +1597,6 @@
       document.getElementById('lblLow').textContent = '$' + formatPrice(monthlyCandle.low, 1);
     }
 
-    // جلب شمعات شهر محدد من OKX (يدعم الشهور السابقة عبر history-candles)
     async function fetchOkxRange(instId, bar, fallbackBar, startMs, endMs, isCurrent) {
       const endpoint = isCurrent ? 'candles' : 'history-candles';
       const maxLimit = isCurrent ? 300 : 100;
@@ -1524,13 +1638,10 @@
       };
 
       let rows = await run(bar);
-      if (rows.length === 0 && fallbackBar !== bar) {
-        rows = await run(fallbackBar);
-      }
+      if (rows.length === 0 && fallbackBar !== bar) rows = await run(fallbackBar);
       return rows;
     }
 
-    // جلب شمعات شهر محدد من Binance في طلب واحد سريع
     async function fetchBinanceRange(interval, startMs, endMs) {
       const url = `https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${interval}&startTime=${startMs}&endTime=${endMs - 1}&limit=1000`;
       const res = await fetch(url);
@@ -1555,9 +1666,7 @@
         } else {
           rows = await fetchBinanceRange(tf.binanceBar, bounds.startMs, bounds.endMs);
         }
-        if (rows.length === 0) {
-          rows = await fetchBinanceRange(tf.binanceBar, bounds.startMs, bounds.endMs);
-        }
+        if (rows.length === 0) rows = await fetchBinanceRange(tf.binanceBar, bounds.startMs, bounds.endMs);
         return rows;
       } catch (err) {
         return await fetchBinanceRange(tf.binanceBar, bounds.startMs, bounds.endMs);
@@ -1575,7 +1684,6 @@
       }
 
       try {
-        // جلب اليومي و4 ساعات والساعة للشهر المختار بالتوازي
         const [dFinal, h4Final, h1Final] = await Promise.all([
           fetchTfForMonth(timeframes[2], bounds),
           fetchTfForMonth(timeframes[3], bounds),
@@ -1583,12 +1691,10 @@
         ]);
 
         const baseList = dFinal.length > 0 ? dFinal : (h4Final.length > 0 ? h4Final : h1Final);
-        if (!baseList || baseList.length === 0) throw new Error('No data for month');
+        if (!baseList || baseList.length === 0) throw new Error('No data');
 
-        // بناء الشمعة الشهرية بدقة 100% من شمعات الشهر لضمان التطابق الكامل بين الـ 5 فريمات
         const allCandles = [...dFinal, ...h4Final, ...h1Final];
-        let mHigh = -Infinity;
-        let mLow = Infinity;
+        let mHigh = -Infinity, mLow = Infinity;
         allCandles.forEach(c => {
           if (c.high > mHigh) mHigh = c.high;
           if (c.low < mLow) mLow = c.low;
@@ -1650,7 +1756,6 @@
       changeEl.className = pct >= 0 ? 'up' : 'down';
       document.title = `${formatPrice(last, 0)} $ | BTC`;
 
-      // تحديث الشارت لحظياً فقط عند عرض "الشهر الحالي" (لا نلمس الشهور المؤرشفة)
       if (state.selectedMonth === 'current' && monthlyCandle) {
         const oldHigh = monthlyCandle.high;
         const oldLow = monthlyCandle.low;
@@ -1679,7 +1784,7 @@
     function toggleAlert() {
       ensureAudioContext();
       state.alertEnabled = !state.alertEnabled;
-      localStorage.setItem('btc_v8_alert', String(state.alertEnabled));
+      localStorage.setItem('btc_v9_alert', String(state.alertEnabled));
       applyAlertUI();
 
       if (state.alertEnabled) {
@@ -1704,7 +1809,7 @@
     function toggleFontSize() {
       playClick();
       state.fontSize = state.fontSize === 'large' ? 'xlarge' : 'large';
-      localStorage.setItem('btc_v8_font', state.fontSize);
+      localStorage.setItem('btc_v9_font', state.fontSize);
       applyFontUI();
       drawChart();
     }
@@ -1720,7 +1825,7 @@
     function toggleTheme() {
       playClick();
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('btc_v8_theme', state.theme);
+      localStorage.setItem('btc_v9_theme', state.theme);
       applyThemeUI();
       drawChart();
     }
@@ -1750,7 +1855,7 @@
 
     document.getElementById('sourceSelect').addEventListener('change', (e) => {
       state.source = e.target.value;
-      localStorage.setItem('btc_v8_source', state.source);
+      localStorage.setItem('btc_v9_source', state.source);
       prevLivePrice = null;
       refreshAll(true);
       fetchLivePrice();
@@ -1759,17 +1864,17 @@
     document.getElementById('levelsSelect').addEventListener('change', (e) => {
       playClick();
       state.levelsMode = e.target.value;
-      localStorage.setItem('btc_v8_levels', state.levelsMode);
+      localStorage.setItem('btc_v9_levels', state.levelsMode);
       drawChart();
     });
 
-    // التشغيل الأولي
     populateMonthSelect();
     document.getElementById('sourceSelect').value = state.source;
     document.getElementById('levelsSelect').value = state.levelsMode;
     applyThemeUI();
     applyFontUI();
     applyAlertUI();
+    applyLoupeUI();
     loadLinesForSelectedMonth();
     refreshAll(true);
     fetchLivePrice();
@@ -1777,7 +1882,6 @@
 
     setInterval(fetchLivePrice, 5000);
     setInterval(() => {
-      // التحديث التلقائي كل 15 ثانية يعمل فقط على الشهر الحالي
       if (state.selectedMonth === 'current') refreshAll(false);
     }, 15000);
     setInterval(updateClock, 1000);
