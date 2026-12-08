@@ -2,34 +2,30 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بيتكوين | 5 فريمات متطابقة مع الشمعة الشهرية</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>بيتكوين | من أعلى سعر لأقل سعر بدون زيادات</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #070b14;
-      --bg-grad: radial-gradient(circle at top right, #131c31 0%, #070b14 60%);
-      --card: rgba(17, 24, 39, 0.88);
-      --card-border: rgba(255, 255, 255, 0.08);
+      --bg: #060a12;
+      --card: rgba(13, 20, 36, 0.94);
+      --border: rgba(255, 255, 255, 0.09);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #f7931a;
       --green: #10b981;
       --red: #ef4444;
       --blue: #38bdf8;
-      --shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     body.light {
-      --bg: #eef2f7;
-      --bg-grad: radial-gradient(circle at top right, #ffffff 0%, #e2e8f0 70%);
-      --card: rgba(255, 255, 255, 0.94);
-      --card-border: rgba(15, 23, 42, 0.1);
+      --bg: #edf1f7;
+      --card: #ffffff;
+      --border: rgba(15, 23, 42, 0.12);
       --text: #0f172a;
       --muted: #475569;
-      --shadow: 0 16px 32px -12px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
 
     * {
@@ -37,114 +33,122 @@
       margin: 0;
       padding: 0;
       font-family: 'Cairo', system-ui, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
     }
 
     body {
-      background: var(--bg);
-      background-image: var(--bg-grad);
-      color: var(--text);
-      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
-      padding-bottom: 92px;
     }
 
+    /* شريط علوي واحد مضغوط بدون زيادات لتكبير مساحة الرسم */
     header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      flex-shrink: 0;
       background: var(--card);
-      border-bottom: 1px solid var(--card-border);
-      padding: 8px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
-    }
-
-    .header-top {
+      border-bottom: 1px solid var(--border);
+      padding: 6px 10px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      z-index: 20;
     }
 
-    .brand {
+    .left-group {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .btc-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
+    .btc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(247, 147, 26, 0.12);
+      border: 1px solid rgba(247, 147, 26, 0.35);
+      padding: 3px 9px;
+      border-radius: 9px;
+    }
+
+    .btc-sym {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
       background: linear-gradient(135deg, #f7931a, #d97706);
       display: grid;
       place-items: center;
       font-weight: 900;
-      font-size: 19px;
+      font-size: 14px;
       color: #fff;
-      box-shadow: 0 6px 16px rgba(247, 147, 26, 0.45);
-    }
-
-    .price-box {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.15;
-    }
-
-    .price-title {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .price-row {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      direction: ltr;
     }
 
     #livePrice {
-      font-size: 21px;
+      font-size: 16px;
       font-weight: 900;
+      direction: ltr;
       font-variant-numeric: tabular-nums;
     }
 
     #liveChange {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 7px;
-      background: rgba(148, 163, 184, 0.15);
+      padding: 1px 6px;
+      border-radius: 6px;
+      direction: ltr;
     }
 
-    .up { color: var(--green) !important; background: rgba(16, 185, 129, 0.15) !important; }
-    .down { color: var(--red) !important; background: rgba(239, 68, 68, 0.15) !important; }
+    .up { color: var(--green); background: rgba(16, 185, 129, 0.16); }
+    .down { color: var(--red); background: rgba(239, 68, 68, 0.16); }
+
+    .ohlc-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill {
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .p-high  { color: #10b981; background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.3); }
+    .p-open  { color: #f7931a; background: rgba(247, 147, 26, 0.12); border-color: rgba(247, 147, 26, 0.3); }
+    .p-close { color: #38bdf8; background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.3); }
+    .p-low   { color: #ef4444; background: rgba(239, 68, 68, 0.12);  border-color: rgba(239, 68, 68, 0.3); }
 
     .controls {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-wrap: wrap;
     }
 
     select, button {
       background: rgba(148, 163, 184, 0.12);
       color: var(--text);
-      border: 1px solid var(--card-border);
-      padding: 5px 10px;
-      border-radius: 9px;
-      font-size: 12px;
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
 
     select option {
@@ -154,887 +158,636 @@
 
     button:hover, select:hover {
       border-color: var(--accent);
-      transform: translateY(-1px);
     }
 
-    button.active {
-      background: linear-gradient(135deg, #f7931a, #ea580c);
-      color: #fff;
-      border-color: transparent;
-      box-shadow: 0 4px 14px rgba(247, 147, 26, 0.4);
-    }
-
-    .levels-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      padding-top: 6px;
-      border-top: 1px solid var(--card-border);
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .level-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 10px;
-      border-radius: 8px;
+    .clock {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 7px;
+      background: rgba(148, 163, 184, 0.1);
       font-variant-numeric: tabular-nums;
-      border: 1px solid transparent;
     }
 
-    .chip-high  { color: #10b981; background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.35); }
-    .chip-open  { color: #f7931a; background: rgba(247, 147, 26, 0.12); border-color: rgba(247, 147, 26, 0.35); }
-    .chip-close { color: #38bdf8; background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.35); }
-    .chip-low   { color: #ef4444; background: rgba(239, 68, 68, 0.12);  border-color: rgba(239, 68, 68, 0.35); }
-    .chip-range { color: #e2e8f0; background: rgba(148, 163, 184, 0.15); border-color: rgba(148, 163, 184, 0.3); }
-
-    body.light .chip-range { color: #1e293b; }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-
+    /* لوحة الرسم تملأ باقي الشاشة بالكامل بدون أي هوامش مهدرة */
     main {
       flex: 1;
-      padding: 10px;
-      width: 100%;
-    }
-
-    .charts-container.mode-row {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(290px, 1fr));
-      gap: 8px;
-      height: calc(100vh - 220px);
-      min-height: 430px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
-    }
-
-    .charts-container.mode-row::-webkit-scrollbar {
-      display: none;
-    }
-
-    .charts-container.mode-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-      gap: 12px;
-    }
-
-    .charts-container.mode-grid .chart-card {
-      height: 420px;
-    }
-
-    .chart-card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
-      box-shadow: var(--shadow);
+      min-height: 0;
+      padding: 4px;
       display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      position: relative;
-      transition: border-color 0.2s ease;
     }
 
-    .chart-card.is-master {
-      border-color: rgba(247, 147, 26, 0.55);
-      box-shadow: 0 18px 40px -12px rgba(247, 147, 26, 0.2), inset 0 1px 0 rgba(247, 147, 26, 0.25);
-    }
-
-    .chart-card:hover {
-      border-color: rgba(247, 147, 26, 0.65);
-    }
-
-    .chart-card.maximized {
-      position: fixed;
-      inset: 14px;
-      z-index: 120;
-      height: auto !important;
-      border: 2px solid var(--accent);
-      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.92);
-    }
-
-    .card-header {
-      height: 40px;
-      flex-shrink: 0;
-      padding: 0 9px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--card-border);
-      background: rgba(0, 0, 0, 0.22);
-      gap: 5px;
-      overflow: hidden;
-    }
-
-    body.light .card-header {
-      background: rgba(15, 23, 42, 0.04);
-    }
-
-    .tf-info {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
-    }
-
-    .tf-name {
-      font-weight: 800;
-      font-size: 13px;
-    }
-
-    .count-pill {
-      background: rgba(247, 147, 26, 0.18);
-      color: var(--accent);
-      border: 1px solid rgba(247, 147, 26, 0.35);
-      padding: 1px 6px;
-      border-radius: 6px;
-      font-size: 10px;
-      font-weight: 800;
-    }
-
-    .ratio-pill {
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--blue);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 1px 6px;
-      border-radius: 6px;
-      font-size: 10px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .card-actions {
-      display: flex;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .mini-btn {
-      padding: 2px 6px;
-      font-size: 11px;
-      border-radius: 6px;
-    }
-
-    .ohlc-bar {
-      height: 28px;
-      flex-shrink: 0;
-      padding: 0 8px;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--muted);
-      direction: ltr;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      border-bottom: 1px solid var(--card-border);
-      font-variant-numeric: tabular-nums;
-      background: rgba(0, 0, 0, 0.1);
-    }
-
-    .chart-mount {
+    .board {
       flex: 1;
-      width: 100%;
       position: relative;
-      min-height: 260px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      min-height: 0;
     }
 
-    .loader {
+    #chartCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    #loader {
       position: absolute;
       inset: 0;
       display: grid;
       place-items: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      background: rgba(7, 11, 20, 0.45);
-      z-index: 5;
-      pointer-events: none;
-    }
-
-    .clock {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 8px;
-      background: rgba(148, 163, 184, 0.1);
-    }
-
-    /* ================= الشريط السفلي للتنقل يمين ويسار ================= */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 90;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      background: var(--card);
-      border-top: 1px solid rgba(247, 147, 26, 0.35);
-      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
-      padding: 8px 14px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .nav-pills {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .nav-pills::-webkit-scrollbar { display: none; }
-
-    .nav-pill {
-      flex: 1;
-      max-width: 140px;
-      text-align: center;
-      padding: 4px 10px;
-      border-radius: 9px;
-      font-size: 12px;
+      background: rgba(6, 10, 18, 0.78);
+      font-size: 13px;
       font-weight: 800;
-      white-space: nowrap;
-      background: rgba(148, 163, 184, 0.12);
-      border: 1px solid var(--card-border);
-      color: var(--text);
-    }
-
-    .nav-pill.in-view {
-      background: rgba(247, 147, 26, 0.22);
-      border-color: var(--accent);
       color: var(--accent);
-      box-shadow: 0 2px 10px rgba(247, 147, 26, 0.25);
+      z-index: 10;
     }
 
-    .slider-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      max-width: 980px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .nav-arrow {
-      min-width: 72px;
-      height: 32px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 800;
-      background: linear-gradient(135deg, rgba(247, 147, 26, 0.2), rgba(234, 88, 12, 0.15));
-      border: 1px solid rgba(247, 147, 26, 0.45);
-      color: var(--text);
-      user-select: none;
-      touch-action: manipulation;
-    }
-
-    .nav-arrow:active {
-      transform: scale(0.95);
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .slider-wrap {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      position: relative;
-      height: 32px;
-    }
-
-    #hScrollSlider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 12px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.22);
-      border: 1px solid var(--card-border);
-      outline: none;
-      cursor: grab;
-      direction: rtl;
-    }
-
-    #hScrollSlider:active {
-      cursor: grabbing;
-    }
-
-    #hScrollSlider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 64px;
-      height: 24px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #f7931a, #ea580c);
-      border: 2px solid #fff;
-      box-shadow: 0 4px 14px rgba(247, 147, 26, 0.65);
-      cursor: grab;
-      transition: transform 0.15s ease;
-    }
-
-    #hScrollSlider::-webkit-slider-thumb:active {
-      transform: scale(1.08);
-      cursor: grabbing;
-    }
-
-    #hScrollSlider::-moz-range-thumb {
-      width: 64px;
-      height: 24px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #f7931a, #ea580c);
-      border: 2px solid #fff;
-      box-shadow: 0 4px 14px rgba(247, 147, 26, 0.65);
-      cursor: grab;
-    }
-
-    .slider-row.no-scroll {
-      opacity: 0.45;
+    #tooltip {
+      position: absolute;
       pointer-events: none;
+      display: none;
+      z-index: 15;
+      min-width: 195px;
+      background: rgba(8, 13, 24, 0.95);
+      border: 1px solid rgba(247, 147, 26, 0.55);
+      border-radius: 10px;
+      padding: 7px 9px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
+      font-size: 11px;
+      color: #f8fafc;
     }
 
-    @media (max-width: 768px) {
-      .charts-container.mode-grid { grid-template-columns: 1fr; }
-      .charts-container.mode-row {
-        grid-template-columns: repeat(5, minmax(84vw, 1fr));
-        height: calc(100vh - 250px);
-        min-height: 380px;
-      }
-      .nav-arrow { min-width: 56px; padding: 4px 6px; font-size: 11px; }
-      #hScrollSlider::-webkit-slider-thumb { width: 48px; }
+    body.light #tooltip {
+      background: rgba(255, 255, 255, 0.97);
+      color: #0f172a;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.2);
+    }
+
+    .tt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 4px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      font-weight: 800;
+    }
+
+    .tt-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px 10px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 5px;
+    }
+
+    @media (max-width: 720px) {
+      header { padding: 5px 6px; gap: 5px; }
+      #livePrice { font-size: 14px; }
+      .ohlc-pills { font-size: 10px; gap: 3px; }
+      .pill { padding: 1px 5px; }
+      select, button { font-size: 10.5px; padding: 3px 6px; }
+      main { padding: 2px; }
     }
   </style>
 </head>
 <body>
 
   <header>
-    <div class="header-top">
-      <div class="brand">
-        <div class="btc-icon">₿</div>
-        <div class="price-box">
-          <span class="price-title">البيتكوين المباشر (BTC / USDT)</span>
-          <div class="price-row">
-            <span id="livePrice">...</span>
-            <span id="liveChange">0.00%</span>
-          </div>
-        </div>
+    <div class="left-group">
+      <div class="btc-badge">
+        <span class="btc-sym">₿</span>
+        <span id="livePrice">...</span>
+        <span id="liveChange">0.00%</span>
       </div>
 
-      <div class="controls">
-        <select id="sourceSelect" title="مصدر البيانات">
-          <option value="okx_spot">OKX - سبوت</option>
-          <option value="okx_swap">OKX - فيوتشر</option>
-          <option value="binance">Binance - سبوت</option>
-        </select>
-
-        <select id="scopeSelect" title="نطاق الشمعات">
-          <option value="monthly_4h_1h">4س و 1س: كامل الشهر (افتراضي)</option>
-          <option value="all_month">كل الفريمات: داخل الشهر الحالي</option>
-          <option value="short_fixed">مختصر (1 / 4 / 7 / 6 / 24)</option>
-        </select>
-
-        <button id="btnRow" class="active" onclick="setLayout('row')">5 جنب بعض</button>
-        <button id="btnGrid" onclick="setLayout('grid')">شبكة</button>
-        <button onclick="refreshAll(true)">تحديث ↻</button>
-        <button id="btnTheme" onclick="toggleTheme()">داكن</button>
-        <span id="clock" class="clock">--:-- --</span>
+      <div class="ohlc-pills">
+        <span class="pill p-high">أعلى: <b id="lblHigh">--</b></span>
+        <span class="pill p-open">افتتاح: <b id="lblOpen">--</b></span>
+        <span class="pill p-close">إغلاق: <b id="lblClose">--</b></span>
+        <span class="pill p-low">أقل: <b id="lblLow">--</b></span>
       </div>
     </div>
 
-    <!-- الخطوط الأربعة الموحدة للشمعة الشهرية -->
-    <div class="levels-strip">
-      <span style="color: var(--muted);">مستويات الشهر (موحدة للجميع):</span>
-      <span class="level-chip chip-high"><i class="dot" style="background:#10b981"></i> أعلى الشهر: <b id="lblHigh">--</b></span>
-      <span class="level-chip chip-open"><i class="dot" style="background:#f7931a"></i> افتتاح الشهر: <b id="lblOpen">--</b></span>
-      <span class="level-chip chip-close"><i class="dot" style="background:#38bdf8"></i> إغلاق / حالي: <b id="lblClose">--</b></span>
-      <span class="level-chip chip-low"><i class="dot" style="background:#ef4444"></i> أقل الشهر: <b id="lblLow">--</b></span>
-      <span class="level-chip chip-range">مدى الشهر: <b id="lblRange">--</b></span>
+    <div class="controls">
+      <select id="sourceSelect" title="مصدر السعر">
+        <option value="okx_spot">OKX سبوت</option>
+        <option value="okx_swap">OKX فيوتشر</option>
+        <option value="binance">Binance سبوت</option>
+      </select>
+
+      <select id="modeSelect" title="نطاق الشمعات">
+        <option value="pure_month">الشهر الصافي (بدون زيادات)</option>
+        <option value="fixed_short">مختصر (1 / 4 / 7 / 6 / 24)</option>
+      </select>
+
+      <button onclick="refreshAll(true)">تحديث ↻</button>
+      <button id="btnTheme" onclick="toggleTheme()">داكن</button>
+      <span id="clock" class="clock">--:-- --</span>
     </div>
   </header>
 
   <main>
-    <div id="chartsContainer" class="charts-container mode-row"></div>
+    <div class="board" id="board">
+      <canvas id="chartCanvas"></canvas>
+      <div id="loader">جاري ضبط الشمعات من أعلى سعر لأقل سعر...</div>
+      <div id="tooltip"></div>
+    </div>
   </main>
 
-  <!-- الشريط السفلي للتنقل يمين ويسار -->
-  <nav class="bottom-nav" aria-label="شريط التنقل بين الشارتات">
-    <div class="nav-pills" id="navPills"></div>
-    <div class="slider-row" id="sliderRow">
-      <button class="nav-arrow" onclick="stepScroll('right')" title="تحريك لليمين">❯ يمين</button>
-      <div class="slider-wrap">
-        <input type="range" id="hScrollSlider" min="0" max="1000" value="0" aria-label="سحب الشارتات يمين ويسار" />
-      </div>
-      <button class="nav-arrow" onclick="stepScroll('left')" title="تحريك لليسار">يسار ❮</button>
-    </div>
-  </nav>
-
-  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
   <script>
     const timeframes = [
-      { id: 'tf_1M', label: 'الشهري',  shortCount: 1,  okxBar: '1Mutc', okxFallback: '1M', binanceBar: '1M', isMaster: true },
-      { id: 'tf_1W', label: 'الأسبوعي', shortCount: 4,  okxBar: '1Wutc', okxFallback: '1W', binanceBar: '1w' },
-      { id: 'tf_1D', label: 'اليومي',  shortCount: 7,  okxBar: '1Dutc', okxFallback: '1D', binanceBar: '1d' },
-      { id: 'tf_4H', label: '4 ساعات', shortCount: 6,  okxBar: '4H',    okxFallback: '4H', binanceBar: '4h', fullMonthInDefault: true },
-      { id: 'tf_1H', label: 'الساعة',  shortCount: 24, okxBar: '1H',    okxFallback: '1H', binanceBar: '1h', fullMonthInDefault: true }
+      { id: 'tf_1M', label: 'الشهري',  shortLabel: '1M', shortCount: 1,  weight: 0.10, okxBar: '1Mutc', okxFallback: '1M', binanceBar: '1M', isMaster: true },
+      { id: 'tf_1W', label: 'الأسبوعي', shortLabel: '1W', shortCount: 4,  weight: 0.14, okxBar: '1Wutc', okxFallback: '1W', binanceBar: '1w' },
+      { id: 'tf_1D', label: 'اليومي',  shortLabel: '1D', shortCount: 7,  weight: 0.19, okxBar: '1Dutc', okxFallback: '1D', binanceBar: '1d' },
+      { id: 'tf_4H', label: '4 ساعات', shortLabel: '4H', shortCount: 6,  weight: 0.25, okxBar: '4H',    okxFallback: '4H', binanceBar: '4h' },
+      { id: 'tf_1H', label: 'الساعة',  shortLabel: '1H', shortCount: 24, weight: 0.32, okxBar: '1H',    okxFallback: '1H', binanceBar: '1h' }
     ];
 
     const state = {
-      source: localStorage.getItem('btc_m_v2_source') || 'okx_spot',
-      theme: localStorage.getItem('btc_m_v2_theme') || 'dark',
-      layout: localStorage.getItem('btc_m_v2_layout') || 'row',
-      scope: localStorage.getItem('btc_m_v2_scope') || 'monthly_4h_1h'
+      source: localStorage.getItem('btc_exact_v3_source') || 'okx_spot',
+      theme: localStorage.getItem('btc_exact_v3_theme') || 'dark',
+      mode: localStorage.getItem('btc_exact_v3_mode') || 'pure_month'
     };
 
-    const chartInstances = {};
-    let monthlyCandleGlobal = null;
-    let rtlScrollType = 'negative';
-    let isDraggingSlider = false;
+    const dataStore = {};
+    let monthlyCandle = null;
+    let layoutZones = [];
+    let currentScale = { minP: 0, maxP: 1, plotTop: 0, plotBottom: 1, plotW: 1, axisW: 82 };
+    let hoverPos = null;
 
-    function detectRtlScrollType() {
-      const dummy = document.createElement('div');
-      dummy.dir = 'rtl';
-      dummy.style.cssText = 'width:10px;height:10px;overflow:scroll;position:absolute;top:-9999px;visibility:hidden;';
-      dummy.innerHTML = '<div style="width:20px;height:10px;"></div>';
-      document.body.appendChild(dummy);
-      let type = 'reverse';
-      if (dummy.scrollLeft > 0) {
-        type = 'default';
-      } else {
-        dummy.scrollLeft = -1;
-        if (dummy.scrollLeft < 0) type = 'negative';
-      }
-      document.body.removeChild(dummy);
-      return type;
-    }
-
-    function getDistFromRight(el) {
-      const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
-      if (maxScroll === 0) return 0;
-      if (rtlScrollType === 'negative') return Math.min(maxScroll, Math.max(0, -el.scrollLeft));
-      if (rtlScrollType === 'default')  return Math.min(maxScroll, Math.max(0, maxScroll - el.scrollLeft));
-      return Math.min(maxScroll, Math.max(0, el.scrollLeft));
-    }
-
-    function setDistFromRight(el, dist, smooth = false) {
-      const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
-      const clamped = Math.min(maxScroll, Math.max(0, dist));
-      let targetLeft = 0;
-      if (rtlScrollType === 'negative') targetLeft = -clamped;
-      else if (rtlScrollType === 'default') targetLeft = maxScroll - clamped;
-      else targetLeft = clamped;
-
-      if (smooth) {
-        el.scrollTo({ left: targetLeft, behavior: 'smooth' });
-      } else {
-        el.scrollLeft = targetLeft;
-      }
-    }
-
-    function syncBottomNav() {
-      const container = document.getElementById('chartsContainer');
-      const slider = document.getElementById('hScrollSlider');
-      const sliderRow = document.getElementById('sliderRow');
-      if (!container || !slider) return;
-
-      const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
-      const canScroll = state.layout === 'row' && maxScroll > 4;
-      sliderRow.classList.toggle('no-scroll', !canScroll);
-
-      if (canScroll && !isDraggingSlider) {
-        const dist = getDistFromRight(container);
-        slider.value = Math.round((dist / maxScroll) * 1000);
-      } else if (!canScroll) {
-        slider.value = 0;
-      }
-
-      const cRect = container.getBoundingClientRect();
-      timeframes.forEach(tf => {
-        const card = document.getElementById('card_' + tf.id);
-        const pill = document.getElementById('pill_' + tf.id);
-        if (!card || !pill) return;
-        const r = card.getBoundingClientRect();
-        const visibleWidth = Math.min(r.right, cRect.right) - Math.max(r.left, cRect.left);
-        const isInView = state.layout === 'grid' || visibleWidth > r.width * 0.45;
-        pill.classList.toggle('in-view', isInView);
-      });
-    }
-
-    function stepScroll(direction) {
-      playClick();
-      const container = document.getElementById('chartsContainer');
-      const firstCard = container.querySelector('.chart-card');
-      const step = firstCard ? firstCard.offsetWidth + 8 : 300;
-      const currentDist = getDistFromRight(container);
-      const nextDist = direction === 'left' ? currentDist + step : currentDist - step;
-      setDistFromRight(container, nextDist, true);
-    }
-
-    function jumpToChart(tfId) {
-      playClick();
-      const card = document.getElementById('card_' + tfId);
-      if (card) {
-        card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-      }
-    }
-
-    function buildBottomPills() {
-      const pillsBox = document.getElementById('navPills');
-      pillsBox.innerHTML = '';
-      timeframes.forEach(tf => {
-        const btn = document.createElement('button');
-        btn.className = 'nav-pill';
-        btn.id = 'pill_' + tf.id;
-        btn.textContent = tf.label;
-        btn.onclick = () => jumpToChart(tf.id);
-        pillsBox.appendChild(btn);
-      });
-    }
+    const canvas = document.getElementById('chartCanvas');
+    const ctx = canvas.getContext('2d');
+    const board = document.getElementById('board');
+    const tooltipEl = document.getElementById('tooltip');
 
     function playClick() {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(640, ctx.currentTime);
-        gain.gain.setValueAtTime(0.05, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+        osc.frequency.setValueAtTime(640, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(audioCtx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.06);
+        osc.stop(audioCtx.currentTime + 0.05);
       } catch (e) {}
     }
 
-    function getChartColors() {
-      const isDark = state.theme === 'dark';
-      return {
-        layout: {
-          background: { type: 'solid', color: isDark ? '#0d1424' : '#ffffff' },
-          textColor: isDark ? '#cbd5e1' : '#334155',
-          fontFamily: 'Cairo, sans-serif',
-          fontSize: 11
-        },
-        grid: {
-          vertLines: { color: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(15,23,42,0.06)' },
-          horzLines: { color: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(15,23,42,0.06)' }
-        },
-        rightPriceScale: {
-          borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)',
-          autoScale: true,
-          minimumWidth: 68,
-          scaleMargins: { top: 0.06, bottom: 0.06 }
-        },
-        timeScale: {
-          borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)',
-          timeVisible: true,
-          secondsVisible: false,
-          minBarSpacing: 0.1
-        },
-        crosshair: {
-          mode: LightweightCharts.CrosshairMode.Normal
-        }
-      };
+    function drawRoundRect(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.lineTo(x + w - r, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + r);
+      c.lineTo(x + w, y + h - r);
+      c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      c.lineTo(x + r, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - r);
+      c.lineTo(x, y + r);
+      c.quadraticCurveTo(x, y, x + r, y);
+      c.closePath();
     }
 
-    function buildCards() {
-      const container = document.getElementById('chartsContainer');
-      container.innerHTML = '';
+    function formatPrice(val, digits = 0) {
+      return Number(val).toLocaleString('en-US', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      });
+    }
+
+    function formatDateTimeEG(sec) {
+      const d = new Date(sec * 1000);
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      let h = d.getHours();
+      const min = String(d.getMinutes()).padStart(2, '0');
+      const period = h >= 12 ? 'م' : 'ص';
+      h = h % 12 || 12;
+      return `${dd}/${mm}/${yyyy} - ${h}:${min} ${period}`;
+    }
+
+    // التحويل الدقيق من السعر إلى البكسل بدون أي هامش زائد:
+    // أعلى سعر = أول بكسل في plotTop | أقل سعر = آخر بكسل في plotBottom
+    function priceToY(price) {
+      const { minP, maxP, plotTop, plotBottom } = currentScale;
+      const span = Math.max(maxP - minP, 0.01);
+      return plotTop + ((maxP - price) / span) * (plotBottom - plotTop);
+    }
+
+    function yToPrice(y) {
+      const { minP, maxP, plotTop, plotBottom } = currentScale;
+      const ratio = (y - plotTop) / Math.max(plotBottom - plotTop, 1);
+      return maxP - ratio * (maxP - minP);
+    }
+
+    function resolveTagPositions(tags, minY, maxY, tagH) {
+      const sorted = tags.slice().sort((a, b) => a.rawY - b.rawY);
+      sorted.forEach(t => { t.y = Math.max(minY, Math.min(maxY, t.rawY)); });
+
+      for (let i = 1; i < sorted.length; i++) {
+        if (sorted[i].y - sorted[i - 1].y < tagH) {
+          sorted[i].y = sorted[i - 1].y + tagH;
+        }
+      }
+      for (let i = sorted.length - 1; i >= 0; i--) {
+        if (sorted[i].y > maxY) {
+          sorted[i].y = maxY;
+          if (i > 0 && sorted[i].y - sorted[i - 1].y < tagH) {
+            sorted[i - 1].y = sorted[i].y - tagH;
+          }
+        }
+      }
+      return sorted;
+    }
+
+    // تجميع شمعات الأسبوعي داخل حدود الشهر الحالي فقط من اليومي
+    // لمنع تسرب أي قمة أو قاع من الشهر السابق
+    function buildMonthlyWeeksFromDaily(dailyCandles) {
+      if (!dailyCandles || dailyCandles.length === 0) return [];
+      const weeks = [];
+      let currentWeekKey = null;
+      let cur = null;
+
+      dailyCandles.forEach(c => {
+        const d = new Date(c.time * 1000);
+        const day = d.getUTCDay(); // 0=الأحد .. 1=الاثنين
+        const diffToMon = day === 0 ? -6 : 1 - day;
+        const monKey = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + diffToMon);
+
+        if (monKey !== currentWeekKey) {
+          if (cur) weeks.push(cur);
+          currentWeekKey = monKey;
+          cur = {
+            time: c.time,
+            open: c.open,
+            high: c.high,
+            low: c.low,
+            close: c.close
+          };
+        } else {
+          cur.high = Math.max(cur.high, c.high);
+          cur.low = Math.min(cur.low, c.low);
+          cur.close = c.close;
+        }
+      });
+
+      if (cur) weeks.push(cur);
+      return weeks;
+    }
+
+    function drawChart() {
+      const rect = board.getBoundingClientRect();
+      const W = Math.max(300, Math.floor(rect.width));
+      const H = Math.max(240, Math.floor(rect.height));
+      const dpr = window.devicePixelRatio || 1;
+
+      if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const isDark = state.theme === 'dark';
+      const bgCol = isDark ? '#09101d' : '#ffffff';
+      const barBg = isDark ? 'rgba(15, 23, 42, 0.96)' : 'rgba(241, 245, 249, 0.96)';
+      const gridCol = isDark ? 'rgba(148, 163, 184, 0.08)' : 'rgba(15, 23, 42, 0.07)';
+      const dividerCol = isDark ? 'rgba(247, 147, 26, 0.24)' : 'rgba(15, 23, 42, 0.16)';
+      const textMain = isDark ? '#f8fafc' : '#0f172a';
+      const textMuted = isDark ? '#94a3b8' : '#475569';
+
+      ctx.fillStyle = bgCol;
+      ctx.fillRect(0, 0, W, H);
+
+      if (!monthlyCandle) return;
+
+      const isCompact = W < 680;
+      const axisW = isCompact ? 66 : 84;
+      const headerH = 30;
+      const footerH = 22;
+      const plotW = W - axisW;
+
+      // 2 بكسل فقط لعدم قص سمك خط أعلى سعر وأقل سعر — بدون أي فراغات مهدرة
+      const plotTop = headerH + 2;
+      const plotBottom = H - footerH - 2;
+
+      // حساب أعلى سعر وأقل سعر بدقة تامة بدون أي زيادات (Padding = 0)
+      let exactHigh = -Infinity;
+      let exactLow = Infinity;
 
       timeframes.forEach(tf => {
-        const card = document.createElement('section');
-        card.className = 'chart-card' + (tf.isMaster ? ' is-master' : '');
-        card.id = 'card_' + tf.id;
-
-        card.innerHTML = `
-          <div class="card-header">
-            <div class="tf-info">
-              <span class="tf-name">${tf.label}</span>
-              <span class="count-pill" id="count_${tf.id}">--</span>
-              <span class="ratio-pill" id="ratio_${tf.id}">تبع الشهر</span>
-            </div>
-            <div class="card-actions">
-              <button class="mini-btn" title="إعادة ضبط التناسب الشهري" onclick="resetSingle('${tf.id}')">ضبط</button>
-              <button class="mini-btn" onclick="toggleMax('card_${tf.id}', '${tf.id}', this)">⤢</button>
-            </div>
-          </div>
-          <div class="ohlc-bar" id="ohlc_${tf.id}">
-            <span>O: <b>--</b></span>
-            <span>H: <b>--</b></span>
-            <span>L: <b>--</b></span>
-            <span>C: <b>--</b></span>
-          </div>
-          <div class="chart-mount" id="${tf.id}">
-            <div class="loader" id="loader_${tf.id}">جاري التحميل...</div>
-          </div>
-        `;
-        container.appendChild(card);
-
-        const mount = document.getElementById(tf.id);
-        const chart = LightweightCharts.createChart(mount, {
-          ...getChartColors(),
-          autoSize: true
+        const list = dataStore[tf.id] || [];
+        list.forEach(c => {
+          if (c.high > exactHigh) exactHigh = c.high;
+          if (c.low < exactLow) exactLow = c.low;
         });
-
-        const series = chart.addCandlestickSeries({
-          upColor: '#10b981',
-          downColor: '#ef4444',
-          borderUpColor: '#10b981',
-          borderDownColor: '#ef4444',
-          wickUpColor: '#10b981',
-          wickDownColor: '#ef4444',
-          priceLineVisible: false,
-          priceFormat: {
-            type: 'price',
-            precision: 1,
-            minMove: 0.1
-          }
-        });
-
-        // سلسلة غير مرئية لتثبيت مقياس السعر الشهري (أعلى وأقل الشهر) بقوة على جميع الفريمات
-        const anchorSeries = chart.addLineSeries({
-          color: 'rgba(0, 0, 0, 0)',
-          lineWidth: 1,
-          priceLineVisible: false,
-          lastValueVisible: false,
-          crosshairMarkerVisible: false
-        });
-
-        chart.subscribeCrosshairMove(param => {
-          const data = param.seriesData.get(series);
-          if (data) {
-            updateOhlcBar(tf.id, data, false);
-          } else if (monthlyCandleGlobal) {
-            updateOhlcBar(tf.id, monthlyCandleGlobal, true);
-          }
-        });
-
-        chartInstances[tf.id] = {
-          chart,
-          series,
-          anchorSeries,
-          tf,
-          candles: [],
-          lastCandle: null,
-          priceLines: []
-        };
-      });
-    }
-
-    function updateOhlcBar(tfId, c, isMonthly = true) {
-      const bar = document.getElementById('ohlc_' + tfId);
-      if (!bar || !c) return;
-      const fmt = n => Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
-      const tag = isMonthly ? '<span style="color:#f7931a">شهر</span>' : '<span style="color:#94a3b8">شمعة</span>';
-      bar.innerHTML = `
-        ${tag}
-        <span>O: <b style="color:#f7931a">${fmt(c.open)}</b></span>
-        <span>H: <b style="color:#10b981">${fmt(c.high)}</b></span>
-        <span>L: <b style="color:#ef4444">${fmt(c.low)}</b></span>
-        <span>C: <b style="color:#38bdf8">${fmt(c.close)}</b></span>
-      `;
-    }
-
-    function fitExactTime(tfId) {
-      const inst = chartInstances[tfId];
-      if (!inst) return;
-      const count = inst.candles.length;
-      if (count === 1) {
-        inst.chart.timeScale().setVisibleLogicalRange({ from: -1.4, to: 1.4 });
-      } else if (count <= 7) {
-        inst.chart.timeScale().setVisibleLogicalRange({ from: -0.6, to: count - 0.4 });
-      } else {
-        inst.chart.timeScale().fitContent();
-      }
-    }
-
-    function resetSingle(tfId) {
-      playClick();
-      applyMonthlyUnifiedScale();
-      fitExactTime(tfId);
-    }
-
-    // وضع علامات افتتاح الشهر وأعلى الشهر وأقل الشهر على شمعات 4 ساعات والساعة
-    function applyMonthlyMarkers(inst, monthlyStart) {
-      if (inst.tf.isMaster || inst.candles.length < 2) {
-        inst.series.setMarkers([]);
-        return;
-      }
-
-      const monthCandles = inst.candles.filter(c => c.time >= monthlyStart);
-      if (monthCandles.length === 0) {
-        inst.series.setMarkers([]);
-        return;
-      }
-
-      const firstC = monthCandles[0];
-      let highC = monthCandles[0];
-      let lowC = monthCandles[0];
-
-      monthCandles.forEach(c => {
-        if (c.high > highC.high) highC = c;
-        if (c.low < lowC.low) lowC = c;
       });
 
-      const markers = [
-        {
-          time: firstC.time,
-          position: 'belowBar',
-          color: '#f7931a',
-          shape: 'circle',
-          text: 'افتتاح الشهر'
-        },
-        {
-          time: highC.time,
-          position: 'aboveBar',
-          color: '#10b981',
-          shape: 'arrowDown',
-          text: 'أعلى الشهر'
-        },
-        {
-          time: lowC.time,
-          position: 'belowBar',
-          color: '#ef4444',
-          shape: 'arrowUp',
-          text: 'أقل الشهر'
-        }
-      ];
+      if (!isFinite(exactHigh) || !isFinite(exactLow) || exactHigh <= exactLow) {
+        exactHigh = monthlyCandle.high;
+        exactLow = monthlyCandle.low;
+      }
 
-      // ترتيب العلامات زمنياً تصاعدياً (مطلوب في Lightweight Charts)
-      markers.sort((a, b) => a.time - b.time);
-      inst.series.setMarkers(markers);
-    }
+      currentScale = {
+        minP: exactLow,
+        maxP: exactHigh,
+        plotTop,
+        plotBottom,
+        plotW,
+        axisW
+      };
 
-    function applyMonthlyUnifiedScale() {
-      const monthlyInst = chartInstances['tf_1M'];
-      if (!monthlyInst || !monthlyInst.lastCandle) return;
+      // 1) خلفية شريط العناوين والعدد
+      ctx.fillStyle = barBg;
+      ctx.fillRect(0, 0, W, headerH);
+      ctx.fillRect(0, H - footerH, W, footerH);
 
-      const m = monthlyInst.lastCandle;
-      monthlyCandleGlobal = m;
-      const monthlyStart = m.time;
-      const monthlyRange = Math.max(m.high - m.low, m.open * 0.002);
+      // 2) خطوط الشبكة الداخلية (من 0% أقل سعر إلى 100% أعلى سعر)
+      const steps = 4; // 0%, 25%, 50%, 75%, 100%
+      ctx.strokeStyle = gridCol;
+      ctx.lineWidth = 1;
+      ctx.font = `700 ${isCompact ? 9.5 : 10.5}px Cairo, sans-serif`;
+      ctx.fillStyle = textMuted;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
 
-      // المدى السعري الرأسي يطابق الشمعة الشهرية تماماً في جميع الفريمات
-      const pad = Math.max(monthlyRange * 0.08, m.open * 0.0015);
-      const finalMin = m.low - pad;
-      const finalMax = m.high + pad;
+      for (let i = 1; i < steps; i++) {
+        const y = Math.round(plotTop + (i / steps) * (plotBottom - plotTop)) + 0.5;
+        const p = yToPrice(y);
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(plotW, y);
+        ctx.stroke();
 
-      const fmt = n => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-      document.getElementById('lblHigh').textContent = fmt(m.high);
-      document.getElementById('lblOpen').textContent = fmt(m.open);
-      document.getElementById('lblClose').textContent = fmt(m.close);
-      document.getElementById('lblLow').textContent = fmt(m.low);
-      document.getElementById('lblRange').textContent = '$' + (m.high - m.low).toLocaleString('en-US', { maximumFractionDigits: 0 });
+        ctx.direction = 'ltr';
+        ctx.fillText(formatPrice(p, 0), plotW + 7, y);
+      }
 
-      const lineConfigs = [
-        { price: m.high,  color: '#10b981', style: LightweightCharts.LineStyle.Dashed, width: 2, title: 'أعلى الشهر' },
-        { price: m.open,  color: '#f7931a', style: LightweightCharts.LineStyle.Dashed, width: 2, title: 'افتتاح الشهر' },
-        { price: m.close, color: '#38bdf8', style: LightweightCharts.LineStyle.Solid,  width: 2, title: 'إغلاق / حالي' },
-        { price: m.low,   color: '#ef4444', style: LightweightCharts.LineStyle.Dashed, width: 2, title: 'أقل الشهر' }
-      ];
+      // 3) تقسيم الأعمدة الخمسة من اليمين لليسار (الشهري -> الساعة)
+      layoutZones = [];
+      let curX = plotW;
 
-      const allInstances = Object.values(chartInstances).filter(i => i.candles.length > 0);
+      timeframes.forEach((tf, idx) => {
+        const colW = plotW * tf.weight;
+        const x1 = curX - colW;
+        const x2 = curX;
+        curX = x1;
 
-      allInstances.forEach(inst => {
-        // عرض أرقام الشهر (افتتاح/أعلى/أقل/إغلاق) في الشريط العلوي لكل كارت
-        updateOhlcBar(inst.tf.id, m, true);
+        const candles = dataStore[tf.id] || [];
+        layoutZones.push({ tf, x1, x2, colW, candles, candleRects: [] });
 
-        // تحديث عدد الشمعات الظاهرة
-        const n = inst.candles.length;
-        const countEl = document.getElementById('count_' + inst.tf.id);
-        if (countEl) {
-          countEl.textContent = n === 1 ? '1 شمعة' : (n <= 10 ? `${n} شمعات` : `${n} شمعة`);
+        if (tf.isMaster) {
+          ctx.fillStyle = isDark ? 'rgba(247, 147, 26, 0.055)' : 'rgba(247, 147, 26, 0.06)';
+          ctx.fillRect(x1, headerH, colW, H - headerH - footerH);
+        } else if (idx % 2 === 1) {
+          ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.014)' : 'rgba(15, 23, 42, 0.02)';
+          ctx.fillRect(x1, headerH, colW, H - headerH - footerH);
         }
 
-        // تحديث الشارة
-        const ratioEl = document.getElementById('ratio_' + inst.tf.id);
-        if (ratioEl) {
-          if (inst.tf.isMaster) {
-            ratioEl.textContent = 'المرجع الشهري';
-          } else if (
-            state.scope === 'all_month' ||
-            (state.scope === 'monthly_4h_1h' && inst.tf.fullMonthInDefault)
-          ) {
-            ratioEl.textContent = 'كامل الشهر 100%';
-          } else {
-            let tfMin = Infinity, tfMax = -Infinity;
-            inst.candles.forEach(c => {
-              if (c.low < tfMin) tfMin = c.low;
-              if (c.high > tfMax) tfMax = c.high;
-            });
-            const pct = Math.round(((tfMax - tfMin) / monthlyRange) * 100);
-            ratioEl.textContent = `${pct}% من الشهر`;
-          }
-        }
+        // خط فاصل رأسي بين الأعمدة
+        ctx.save();
+        ctx.strokeStyle = dividerCol;
+        ctx.lineWidth = tf.isMaster ? 1.5 : 1;
+        ctx.setLineDash(tf.isMaster ? [] : [4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(Math.round(x1) + 0.5, 0);
+        ctx.lineTo(Math.round(x1) + 0.5, H);
+        ctx.stroke();
+        ctx.restore();
 
-        // إزالة الخطوط السابقة
-        inst.priceLines.forEach(pl => inst.series.removePriceLine(pl));
-        inst.priceLines = [];
+        // اسم الفريم بالأعلى
+        const cxTitle = (x1 + x2) / 2;
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `800 ${isCompact ? 10.5 : 12.5}px Cairo, sans-serif`;
+        ctx.fillStyle = tf.isMaster ? '#f7931a' : textMain;
+        ctx.fillText(isCompact && colW < 58 ? tf.shortLabel : tf.label, cxTitle, headerH / 2);
 
-        // تثبيت نفس المقياس السعري الرأسي على الـ 5 شارتات (عبر autoscaleInfoProvider + anchorSeries)
-        const rangeProvider = () => ({
-          priceRange: { minValue: finalMin, maxValue: finalMax }
+        // عدد الشمعات بالأسفل
+        const cnt = candles.length;
+        ctx.font = `700 ${isCompact ? 9 : 10.5}px Cairo, sans-serif`;
+        ctx.fillStyle = textMuted;
+        const txt = cnt === 1 ? '1 شمعة' : (cnt <= 10 ? `${cnt} شمعات` : `${cnt} شمعة`);
+        ctx.fillText(txt, cxTitle, H - footerH / 2);
+      });
+
+      // حدود اللوحة الداخلية
+      ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(15, 23, 42, 0.18)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(Math.round(plotW) + 0.5, 0);
+      ctx.lineTo(Math.round(plotW) + 0.5, H);
+      ctx.moveTo(0, headerH + 0.5);
+      ctx.lineTo(W, headerH + 0.5);
+      ctx.moveTo(0, H - footerH + 0.5);
+      ctx.lineTo(W, H - footerH + 0.5);
+      ctx.stroke();
+
+      // 4) رسم الشمعات ممتدة بالكامل من أعلى سعر لأقل سعر
+      layoutZones.forEach(zone => {
+        const { candles, x1, colW } = zone;
+        const n = candles.length;
+        if (n === 0) return;
+
+        const innerPad = Math.max(3, Math.min(10, colW * 0.05));
+        const usableW = Math.max(8, colW - innerPad * 2);
+        const slotW = usableW / n;
+        const bodyW = n === 1
+          ? Math.max(14, Math.min(34, usableW * 0.54))
+          : Math.max(1.1, Math.min(24, slotW * 0.74));
+
+        candles.forEach((c, i) => {
+          const cx = n === 1
+            ? x1 + colW / 2
+            : x1 + innerPad + (i + 0.5) * slotW;
+
+          const yO = priceToY(c.open);
+          const yC = priceToY(c.close);
+          const yH = priceToY(c.high);
+          const yL = priceToY(c.low);
+
+          const color = c.close >= c.open ? '#10b981' : '#ef4444';
+
+          // الذيل
+          ctx.strokeStyle = color;
+          ctx.lineWidth = n > 140 ? 1 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(Math.round(cx) + 0.5, yH);
+          ctx.lineTo(Math.round(cx) + 0.5, yL);
+          ctx.stroke();
+
+          // جسم الشمعة
+          const bodyTop = Math.min(yO, yC);
+          const bodyH = Math.max(1.5, Math.abs(yC - yO));
+          ctx.fillStyle = color;
+          ctx.fillRect(cx - bodyW / 2, bodyTop, bodyW, bodyH);
+
+          zone.candleRects.push({ cx, c });
         });
+      });
 
-        inst.series.applyOptions({ autoscaleInfoProvider: rangeProvider });
-        inst.anchorSeries.applyOptions({ autoscaleInfoProvider: rangeProvider });
+      // 5) رسم الخطوط الأربعة الموحدة (أعلى عند السقف بالضبط، أقل عند الأرضية بالضبط، افتتاح، إغلاق)
+      const refLines = [
+        { price: exactHigh,           color: '#10b981', dash: [],     width: 1.8 }, // أعلى سعر عند الحد العلوي تماماً
+        { price: monthlyCandle.open,  color: '#f7931a', dash: [6, 4], width: 1.8 }, // افتتاح الشهر
+        { price: monthlyCandle.close, color: '#38bdf8', dash: [],     width: 1.8 }, // الإغلاق / السعر اللحظي
+        { price: exactLow,            color: '#ef4444', dash: [],     width: 1.8 }  // أقل سعر عند الحد السفلي تماماً
+      ];
 
-        inst.series.setData(inst.candles);
+      refLines.forEach(line => {
+        const y = Math.round(priceToY(line.price)) + 0.5;
+        ctx.save();
+        ctx.strokeStyle = line.color;
+        ctx.lineWidth = line.width;
+        ctx.setLineDash(line.dash);
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(plotW, y);
+        ctx.stroke();
+        ctx.restore();
+      });
 
-        if (inst.candles.length >= 2 && inst.candles[0].time !== inst.candles[inst.candles.length - 1].time) {
-          inst.anchorSeries.setData([
-            { time: inst.candles[0].time, value: finalMax },
-            { time: inst.candles[inst.candles.length - 1].time, value: finalMin }
-          ]);
-        } else {
-          inst.anchorSeries.setData([]);
-        }
+      // بطاقات الأسعار الأربعة على المحور الرأسي بدون تداخل
+      const tagH = 18;
+      const resolvedTags = resolveTagPositions(
+        refLines.map(l => ({ ...l, rawY: priceToY(l.price) })),
+        plotTop + tagH / 2,
+        plotBottom - tagH / 2,
+        tagH + 2
+      );
 
-        // رسم الخطوط الأربعة الشهرية الموحدة على كل الفريمات بما فيها 4 ساعات والساعة
-        lineConfigs.forEach(cfg => {
-          const pl = inst.series.createPriceLine({
-            price: cfg.price,
-            color: cfg.color,
-            lineWidth: cfg.width,
-            lineStyle: cfg.style,
-            axisLabelVisible: true,
-            title: cfg.title
+      resolvedTags.forEach(t => {
+        const bx = plotW + 3;
+        const bw = axisW - 6;
+        const by = t.y - tagH / 2;
+
+        ctx.fillStyle = t.color;
+        drawRoundRect(ctx, bx, by, bw, tagH, 4);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `800 ${isCompact ? 9.5 : 10.5}px Cairo, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.direction = 'ltr';
+        ctx.fillText(formatPrice(t.price, 0), bx + bw / 2, t.y + 0.5);
+      });
+
+      // 6) خط التقاطع والمعاينة عند التمرير بالماوس أو اللمس
+      if (hoverPos && hoverPos.x >= 0 && hoverPos.x <= plotW && hoverPos.y >= plotTop && hoverPos.y <= plotBottom) {
+        const hY = Math.round(hoverPos.y) + 0.5;
+        const hoveredPrice = yToPrice(hoverPos.y);
+
+        ctx.save();
+        ctx.strokeStyle = isDark ? 'rgba(248, 250, 252, 0.45)' : 'rgba(15, 23, 42, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(0, hY);
+        ctx.lineTo(plotW, hY);
+        ctx.stroke();
+
+        const zone = layoutZones.find(z => hoverPos.x >= z.x1 && hoverPos.x <= z.x2);
+        let nearest = null;
+        if (zone && zone.candleRects.length > 0) {
+          let bestDist = Infinity;
+          zone.candleRects.forEach(item => {
+            const d = Math.abs(item.cx - hoverPos.x);
+            if (d < bestDist) { bestDist = d; nearest = item; }
           });
-          inst.priceLines.push(pl);
-        });
+        }
 
-        // علامات القمة والقاع والافتتاح الشهري على شمعات الشهر
-        applyMonthlyMarkers(inst, monthlyStart);
+        if (nearest) {
+          const vX = Math.round(nearest.cx) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(vX, plotTop);
+          ctx.lineTo(vX, plotBottom);
+          ctx.stroke();
+          showTooltip(zone.tf, nearest.c, hoverPos.x, hoverPos.y, W, H, exactLow, exactHigh);
+        } else {
+          tooltipEl.style.display = 'none';
+        }
+        ctx.restore();
 
-        inst.chart.priceScale('right').applyOptions({
-          autoScale: true,
-          minimumWidth: 68,
-          scaleMargins: { top: 0.06, bottom: 0.06 }
-        });
+        const bx = plotW + 3;
+        const bw = axisW - 6;
+        const clampedTagY = Math.max(plotTop + 10, Math.min(plotBottom - 10, hY));
+        ctx.fillStyle = isDark ? '#334155' : '#0f172a';
+        drawRoundRect(ctx, bx, clampedTagY - 9, bw, 18, 4);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `800 ${isCompact ? 9.5 : 10.5}px Cairo, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.direction = 'ltr';
+        ctx.fillText(formatPrice(hoveredPrice, 0), bx + bw / 2, clampedTagY + 0.5);
+      } else {
+        tooltipEl.style.display = 'none';
+      }
+    }
 
-        fitExactTime(inst.tf.id);
-      });
+    function showTooltip(tf, c, mx, my, W, H, minP, maxP) {
+      const pct = ((c.close - c.open) / c.open) * 100;
+      const pctColor = pct >= 0 ? '#10b981' : '#ef4444';
+      const posPct = Math.round(((c.close - minP) / Math.max(maxP - minP, 1)) * 100);
 
-      syncBottomNav();
+      tooltipEl.innerHTML = `
+        <div class="tt-head">
+          <span style="color:#f7931a">${tf.label}</span>
+          <span style="color:var(--muted);font-size:10px;direction:ltr">${formatDateTimeEG(c.time)}</span>
+        </div>
+        <div class="tt-grid">
+          <div class="tt-row"><span>افتتاح:</span><b style="color:#f7931a">${formatPrice(c.open, 1)}</b></div>
+          <div class="tt-row"><span>أعلى:</span><b style="color:#10b981">${formatPrice(c.high, 1)}</b></div>
+          <div class="tt-row"><span>إغلاق:</span><b style="color:#38bdf8">${formatPrice(c.close, 1)}</b></div>
+          <div class="tt-row"><span>أقل:</span><b style="color:#ef4444">${formatPrice(c.low, 1)}</b></div>
+        </div>
+        <div style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(148,163,184,0.2);display:flex;justify-content:space-between;font-weight:800;">
+          <span>الارتفاع بالمدى: <b>${posPct}%</b></span>
+          <span style="color:${pctColor};direction:ltr;">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</span>
+        </div>
+      `;
+
+      tooltipEl.style.display = 'block';
+      const tw = tooltipEl.offsetWidth || 200;
+      const th = tooltipEl.offsetHeight || 100;
+
+      let left = mx + 12;
+      if (left + tw > W - 90) left = mx - tw - 12;
+      if (left < 6) left = 6;
+
+      let top = my - th / 2;
+      if (top < 34) top = 34;
+      if (top + th > H - 26) top = H - th - 26;
+
+      tooltipEl.style.left = left + 'px';
+      tooltipEl.style.top = top + 'px';
+    }
+
+    function updateHeaderValues() {
+      if (!monthlyCandle) return;
+      document.getElementById('lblHigh').textContent = '$' + formatPrice(monthlyCandle.high, 1);
+      document.getElementById('lblOpen').textContent = '$' + formatPrice(monthlyCandle.open, 1);
+      document.getElementById('lblClose').textContent = '$' + formatPrice(monthlyCandle.close, 1);
+      document.getElementById('lblLow').textContent = '$' + formatPrice(monthlyCandle.low, 1);
     }
 
     async function fetchOkxCandles(instId, bar, fallbackBar, neededCount, stopAtSec = 0) {
@@ -1066,8 +819,6 @@
 
           after = json.data[json.data.length - 1][0];
           attempts++;
-
-          // إيقاف الجلب فور الوصول لبداية الشهر لتسريع التحميل
           if (stopAtSec > 0 && oldestSec <= stopAtSec) break;
         }
 
@@ -1096,98 +847,94 @@
       }));
     }
 
-    function shouldFilterToCurrentMonth(tf) {
-      if (tf.isMaster) return false;
-      if (state.scope === 'all_month') return true;
-      if (state.scope === 'monthly_4h_1h' && tf.fullMonthInDefault) return true;
-      return false;
-    }
-
-    function getNeededCount(tf) {
-      if (!shouldFilterToCurrentMonth(tf)) return tf.shortCount;
-      if (tf.id === 'tf_1W') return 6;
-      if (tf.id === 'tf_1D') return 32;
-      if (tf.id === 'tf_4H') return 200; // يكفي لشهر كامل (31 يوم × 6 شمعات = 186)
-      return 760;                        // يكفي لشهر كامل (31 يوم × 24 ساعة = 744)
-    }
-
-    async function fetchSeriesForTf(tf, stopAtSec = 0) {
-      const count = getNeededCount(tf);
+    async function fetchTfRaw(tf, count, stopAtSec = 0) {
       try {
-        let rows = [];
         if (state.source === 'okx_spot') {
-          rows = await fetchOkxCandles('BTC-USDT', tf.okxBar, tf.okxFallback, count, stopAtSec);
+          return await fetchOkxCandles('BTC-USDT', tf.okxBar, tf.okxFallback, count, stopAtSec);
         } else if (state.source === 'okx_swap') {
-          rows = await fetchOkxCandles('BTC-USDT-SWAP', tf.okxBar, tf.okxFallback, count, stopAtSec);
+          return await fetchOkxCandles('BTC-USDT-SWAP', tf.okxBar, tf.okxFallback, count, stopAtSec);
         } else {
-          rows = await fetchBinanceCandles(tf.binanceBar, count);
+          return await fetchBinanceCandles(tf.binanceBar, count);
         }
-        return rows;
       } catch (err) {
         return await fetchBinanceCandles(tf.binanceBar, count);
       }
     }
 
     async function refreshAll(showLoader = false) {
+      const loader = document.getElementById('loader');
       if (showLoader) {
         playClick();
-        timeframes.forEach(tf => {
-          const l = document.getElementById('loader_' + tf.id);
-          if (l) l.style.display = 'grid';
-        });
+        loader.style.display = 'grid';
+        loader.textContent = 'جاري ضبط الشمعات من أعلى سعر لأقل سعر...';
       }
 
       try {
-        // 1) جلب الشمعة الشهرية أولاً لمعرفة توقيت بداية الشهر بالضبط
-        const monthlyRows = await fetchSeriesForTf(timeframes[0], 0);
-        const monthlyCandle = monthlyRows.slice(-1)[0];
-        const monthlyStart = monthlyCandle ? monthlyCandle.time : 0;
+        // 1) جلب الشمعة الشهرية الحالية
+        const mRows = await fetchTfRaw(timeframes[0], 1, 0);
+        const m = mRows.slice(-1)[0];
+        if (!m) throw new Error('No monthly data');
 
-        if (monthlyCandle) {
-          chartInstances['tf_1M'].candles = [monthlyCandle];
-          chartInstances['tf_1M'].lastCandle = monthlyCandle;
-          const mLoader = document.getElementById('loader_tf_1M');
-          if (mLoader) mLoader.style.display = 'none';
+        if (state.mode === 'pure_month') {
+          // جلب اليومي و4 ساعات والساعة للشهر الحالي الصافي بالتوازي
+          const [dRaw, h4Raw, h1Raw] = await Promise.all([
+            fetchTfRaw(timeframes[2], 32, m.time),
+            fetchTfRaw(timeframes[3], 200, m.time),
+            fetchTfRaw(timeframes[4], 760, m.time)
+          ]);
+
+          const dMonth = dRaw.filter(c => c.time >= m.time);
+          const h4Month = h4Raw.filter(c => c.time >= m.time);
+          const h1Month = h1Raw.filter(c => c.time >= m.time);
+
+          const dailyFinal = dMonth.length > 0 ? dMonth : dRaw.slice(-1);
+          const weeklyFinal = buildMonthlyWeeksFromDaily(dailyFinal);
+          const h4Final = h4Month.length > 0 ? h4Month : h4Raw.slice(-1);
+          const h1Final = h1Month.length > 0 ? h1Month : h1Raw.slice(-1);
+
+          // مزامنة قمة وقاع وإغلاق الشمعة الشهرية لضمان تطابق 100% عبر الفريمات الـ 5
+          const syncList = [...dailyFinal, ...h4Final, ...h1Final];
+          syncList.forEach(c => {
+            if (c.high > m.high) m.high = c.high;
+            if (c.low < m.low) m.low = c.low;
+          });
+          if (h1Final.length > 0) {
+            m.close = h1Final[h1Final.length - 1].close;
+          }
+
+          monthlyCandle = m;
+          dataStore['tf_1M'] = [m];
+          dataStore['tf_1W'] = weeklyFinal;
+          dataStore['tf_1D'] = dailyFinal;
+          dataStore['tf_4H'] = h4Final;
+          dataStore['tf_1H'] = h1Final;
+        } else {
+          // وضع الأعداد المختصرة (1 / 4 / 7 / 6 / 24) بدون أي فراغات رأسية
+          const [wRaw, dRaw, h4Raw, h1Raw] = await Promise.all([
+            fetchTfRaw(timeframes[1], 4, 0),
+            fetchTfRaw(timeframes[2], 7, 0),
+            fetchTfRaw(timeframes[3], 6, 0),
+            fetchTfRaw(timeframes[4], 24, 0)
+          ]);
+
+          monthlyCandle = m;
+          dataStore['tf_1M'] = [m];
+          dataStore['tf_1W'] = wRaw.slice(-4);
+          dataStore['tf_1D'] = dRaw.slice(-7);
+          dataStore['tf_4H'] = h4Raw.slice(-6);
+          dataStore['tf_1H'] = h1Raw.slice(-24);
         }
 
-        // 2) جلب باقي الفريمات بالتوازي مع التوقف عند بداية الشهر لسرعة فائقة
-        const otherTfs = timeframes.slice(1);
-        const otherResults = await Promise.all(
-          otherTfs.map(tf => fetchSeriesForTf(tf, shouldFilterToCurrentMonth(tf) ? monthlyStart : 0))
-        );
-
-        otherTfs.forEach((tf, idx) => {
-          let candles = otherResults[idx] || [];
-
-          if (shouldFilterToCurrentMonth(tf) && monthlyStart > 0) {
-            const inside = candles.filter(c => c.time >= monthlyStart);
-            candles = inside.length > 0 ? inside : candles.slice(-1);
-          } else {
-            candles = candles.slice(-tf.shortCount);
-          }
-
-          const inst = chartInstances[tf.id];
-          if (inst && candles.length > 0) {
-            inst.candles = candles;
-            inst.lastCandle = candles[candles.length - 1];
-          }
-
-          const loader = document.getElementById('loader_' + tf.id);
-          if (loader) loader.style.display = 'none';
-        });
-
-        applyMonthlyUnifiedScale();
+        updateHeaderValues();
+        loader.style.display = 'none';
+        drawChart();
       } catch (err) {
-        timeframes.forEach(tf => {
-          const loader = document.getElementById('loader_' + tf.id);
-          if (loader) loader.textContent = 'تعذر التحميل - اضغط تحديث';
-        });
+        loader.style.display = 'grid';
+        loader.textContent = 'تعذر التحميل - اضغط تحديث ↻';
       }
     }
 
     async function fetchLivePrice() {
-      const priceEl = document.getElementById('livePrice');
-      const changeEl = document.getElementById('liveChange');
       try {
         const instId = state.source === 'okx_swap' ? 'BTC-USDT-SWAP' : 'BTC-USDT';
         const res = await fetch(`https://www.okx.com/api/v5/market/ticker?instId=${instId}`);
@@ -1196,62 +943,56 @@
         const last = parseFloat(item.last);
         const open = parseFloat(item.open24h);
         const pct = ((last - open) / open) * 100;
-
-        priceEl.textContent = '$' + last.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-        changeEl.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%';
-        changeEl.className = pct >= 0 ? 'up' : 'down';
-        document.title = `${last.toLocaleString('en-US', { maximumFractionDigits: 0 })} $ | BTC 5 فريمات`;
+        applyLiveTick(last, pct);
       } catch (err) {
         try {
           const res2 = await fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT');
           const d = await res2.json();
-          const last = parseFloat(d.lastPrice);
-          const pct = parseFloat(d.priceChangePercent);
-          priceEl.textContent = '$' + last.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-          changeEl.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%';
-          changeEl.className = pct >= 0 ? 'up' : 'down';
+          applyLiveTick(parseFloat(d.lastPrice), parseFloat(d.priceChangePercent));
         } catch (e) {}
       }
     }
 
-    function setLayout(mode) {
-      playClick();
-      state.layout = mode;
-      localStorage.setItem('btc_m_v2_layout', mode);
-      const container = document.getElementById('chartsContainer');
-      container.className = 'charts-container ' + (mode === 'row' ? 'mode-row' : 'mode-grid');
-      document.getElementById('btnRow').classList.toggle('active', mode === 'row');
-      document.getElementById('btnGrid').classList.toggle('active', mode === 'grid');
-      setTimeout(() => {
-        applyMonthlyUnifiedScale();
-        syncBottomNav();
-      }, 120);
+    function applyLiveTick(last, pct) {
+      const priceEl = document.getElementById('livePrice');
+      const changeEl = document.getElementById('liveChange');
+
+      priceEl.textContent = '$' + formatPrice(last, 1);
+      changeEl.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%';
+      changeEl.className = pct >= 0 ? 'up' : 'down';
+      document.title = `${formatPrice(last, 0)} $ | BTC`;
+
+      if (monthlyCandle) {
+        monthlyCandle.close = last;
+        if (last > monthlyCandle.high) monthlyCandle.high = last;
+        if (last < monthlyCandle.low) monthlyCandle.low = last;
+
+        timeframes.forEach(tf => {
+          const arr = dataStore[tf.id];
+          if (arr && arr.length > 0) {
+            const cur = arr[arr.length - 1];
+            cur.close = last;
+            if (last > cur.high) cur.high = last;
+            if (last < cur.low) cur.low = last;
+          }
+        });
+
+        updateHeaderValues();
+        drawChart();
+      }
     }
 
     function toggleTheme() {
       playClick();
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('btc_m_v2_theme', state.theme);
+      localStorage.setItem('btc_exact_v3_theme', state.theme);
       applyThemeUI();
-      const opts = getChartColors();
-      Object.values(chartInstances).forEach(inst => inst.chart.applyOptions(opts));
-      applyMonthlyUnifiedScale();
+      drawChart();
     }
 
     function applyThemeUI() {
       document.body.classList.toggle('light', state.theme === 'light');
       document.getElementById('btnTheme').textContent = state.theme === 'dark' ? 'داكن' : 'فاتح';
-    }
-
-    function toggleMax(cardId, tfId, btn) {
-      playClick();
-      const card = document.getElementById(cardId);
-      const isMax = card.classList.toggle('maximized');
-      btn.textContent = isMax ? '✕' : '⤢';
-      setTimeout(() => {
-        applyMonthlyUnifiedScale();
-        fitExactTime(tfId);
-      }, 120);
     }
 
     function updateClock() {
@@ -1264,52 +1005,43 @@
       document.getElementById('clock').textContent = `${h}:${m}:${s} ${period}`;
     }
 
-    const containerEl = document.getElementById('chartsContainer');
-    const sliderEl = document.getElementById('hScrollSlider');
+    function updateHover(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      hoverPos = { x: clientX - rect.left, y: clientY - rect.top };
+      drawChart();
+    }
 
-    sliderEl.addEventListener('pointerdown', () => { isDraggingSlider = true; });
-    window.addEventListener('pointerup', () => { isDraggingSlider = false; });
+    canvas.addEventListener('mousemove', e => updateHover(e.clientX, e.clientY));
+    canvas.addEventListener('mouseleave', () => { hoverPos = null; drawChart(); });
+    canvas.addEventListener('touchstart', e => {
+      if (e.touches[0]) updateHover(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    canvas.addEventListener('touchmove', e => {
+      if (e.touches[0]) updateHover(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    canvas.addEventListener('touchend', () => { hoverPos = null; drawChart(); });
 
-    sliderEl.addEventListener('input', () => {
-      const maxScroll = Math.max(0, containerEl.scrollWidth - containerEl.clientWidth);
-      const targetDist = (Number(sliderEl.value) / 1000) * maxScroll;
-      setDistFromRight(containerEl, targetDist, false);
-      syncBottomNav();
-    });
-
-    containerEl.addEventListener('scroll', () => syncBottomNav(), { passive: true });
-    window.addEventListener('resize', () => syncBottomNav());
-
-    window.addEventListener('keydown', (e) => {
-      if (state.layout !== 'row') return;
-      if (e.key === 'ArrowLeft') stepScroll('left');
-      if (e.key === 'ArrowRight') stepScroll('right');
-    });
+    new ResizeObserver(() => drawChart()).observe(board);
 
     document.getElementById('sourceSelect').addEventListener('change', (e) => {
       state.source = e.target.value;
-      localStorage.setItem('btc_m_v2_source', state.source);
+      localStorage.setItem('btc_exact_v3_source', state.source);
       refreshAll(true);
       fetchLivePrice();
     });
 
-    document.getElementById('scopeSelect').addEventListener('change', (e) => {
-      state.scope = e.target.value;
-      localStorage.setItem('btc_m_v2_scope', state.scope);
+    document.getElementById('modeSelect').addEventListener('change', (e) => {
+      state.mode = e.target.value;
+      localStorage.setItem('btc_exact_v3_mode', state.mode);
       refreshAll(true);
     });
 
-    rtlScrollType = detectRtlScrollType();
     document.getElementById('sourceSelect').value = state.source;
-    document.getElementById('scopeSelect').value = state.scope;
+    document.getElementById('modeSelect').value = state.mode;
     applyThemeUI();
-    buildCards();
-    buildBottomPills();
-    setLayout(state.layout);
     refreshAll(true);
     fetchLivePrice();
     updateClock();
-    setTimeout(syncBottomNav, 250);
 
     setInterval(fetchLivePrice, 5000);
     setInterval(() => refreshAll(false), 15000);
