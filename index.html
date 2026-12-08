@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>بيتكوين | شارت موحد + رسم خط من نقطة لنقطة</title>
+  <title>بيتكوين | شارت موحد + أرشيف الشهور الفائتة</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" rel="stylesheet">
@@ -166,6 +166,18 @@
       border-color: var(--accent);
     }
 
+    /* تمييز قائمة الشهور الفائتة لسهولة الوصول إليها */
+    #monthSelect {
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    body.light #monthSelect {
+      color: #0369a1;
+      background: rgba(14, 165, 233, 0.12);
+    }
+
     #levelsSelect {
       border-color: rgba(251, 191, 36, 0.55);
       color: var(--gold);
@@ -283,7 +295,6 @@
     #alertBanner.type-red   { background: linear-gradient(135deg, #dc2626, #ef4444); border: 2px solid #fecaca; }
     #alertBanner.type-gold  { background: linear-gradient(135deg, #d97706, #f59e0b); border: 2px solid #fef08a; color: #111827; }
 
-    /* تلميح سريع أسفل الشارت أثناء تفعيل وضع الرسم */
     #drawHint {
       position: absolute;
       bottom: 42px;
@@ -315,7 +326,7 @@
       inset: 0;
       display: grid;
       place-items: center;
-      background: rgba(6, 10, 18, 0.82);
+      background: rgba(6, 10, 18, 0.84);
       font-size: 17px;
       font-weight: 900;
       color: var(--accent);
@@ -401,19 +412,17 @@
     </div>
 
     <div class="controls">
+      <!-- قائمة الشهور الفائتة -->
+      <select id="monthSelect" title="اختر الشهر المطلوب عرضه"></select>
+
       <button id="btnDraw" onclick="toggleDrawMode()">رسم خط ✏️</button>
       <button id="btnUndo" onclick="undoLastLine()" title="حذف آخر خط" style="display:none;">تراجع ↩</button>
-      <button id="btnClear" class="danger-btn" onclick="clearAllLines()" title="مسح جميع الخطوط" style="display:none;">مسح الخطوط 🗑️</button>
+      <button id="btnClear" class="danger-btn" onclick="clearAllLines()" title="مسح جميع الخطوط" style="display:none;">مسح 🗑️</button>
 
       <select id="sourceSelect" title="مصدر السعر">
         <option value="okx_spot">OKX سبوت</option>
         <option value="okx_swap">OKX فيوتشر</option>
         <option value="binance">Binance سبوت</option>
-      </select>
-
-      <select id="modeSelect" title="نطاق الشمعات">
-        <option value="pure_month">الشهر الصافي</option>
-        <option value="fixed_short">مختصر (1/4/7/6/24)</option>
       </select>
 
       <select id="levelsSelect" title="خطوط النسب">
@@ -441,34 +450,32 @@
   </main>
 
   <script>
+    const arabicMonths = [
+      'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+    ];
+
     const timeframes = [
-      { id: 'tf_1M', label: 'الشهري',  shortLabel: '1M', shortCount: 1,  weight: 0.11, okxBar: '1Mutc', okxFallback: '1M', binanceBar: '1M', isMaster: true },
-      { id: 'tf_1W', label: 'الأسبوعي', shortLabel: '1W', shortCount: 4,  weight: 0.14, okxBar: '1Wutc', okxFallback: '1W', binanceBar: '1w' },
-      { id: 'tf_1D', label: 'اليومي',  shortLabel: '1D', shortCount: 7,  weight: 0.19, okxBar: '1Dutc', okxFallback: '1D', binanceBar: '1d' },
-      { id: 'tf_4H', label: '4 ساعات', shortLabel: '4H', shortCount: 6,  weight: 0.25, okxBar: '4H',    okxFallback: '4H', binanceBar: '4h' },
-      { id: 'tf_1H', label: 'الساعة',  shortLabel: '1H', shortCount: 24, weight: 0.31, okxBar: '1H',    okxFallback: '1H', binanceBar: '1h' }
+      { id: 'tf_1M', label: 'الشهري',  shortLabel: '1M', weight: 0.11, okxBar: '1Mutc', okxFallback: '1M', binanceBar: '1M', isMaster: true },
+      { id: 'tf_1W', label: 'الأسبوعي', shortLabel: '1W', weight: 0.14, okxBar: '1Wutc', okxFallback: '1W', binanceBar: '1w' },
+      { id: 'tf_1D', label: 'اليومي',  shortLabel: '1D', weight: 0.19, okxBar: '1Dutc', okxFallback: '1D', binanceBar: '1d' },
+      { id: 'tf_4H', label: '4 ساعات', shortLabel: '4H', weight: 0.25, okxBar: '4H',    okxFallback: '4H', binanceBar: '4h' },
+      { id: 'tf_1H', label: 'الساعة',  shortLabel: '1H', weight: 0.31, okxBar: '1H',    okxFallback: '1H', binanceBar: '1h' }
     ];
 
     const state = {
-      source: localStorage.getItem('btc_v7_source') || 'okx_spot',
-      theme: localStorage.getItem('btc_v7_theme') || 'dark',
-      mode: localStorage.getItem('btc_v7_mode') || 'pure_month',
-      levelsMode: localStorage.getItem('btc_v7_levels') || 'fib',
-      alertEnabled: localStorage.getItem('btc_v7_alert') === 'true',
-      fontSize: localStorage.getItem('btc_v7_font') || 'large',
+      source: localStorage.getItem('btc_v8_source') || 'okx_spot',
+      theme: localStorage.getItem('btc_v8_theme') || 'dark',
+      levelsMode: localStorage.getItem('btc_v8_levels') || 'fib',
+      alertEnabled: localStorage.getItem('btc_v8_alert') === 'true',
+      fontSize: localStorage.getItem('btc_v8_font') || 'large',
+      selectedMonth: 'current', // 'current' أو 'YYYY-MM'
       drawMode: false
     };
 
-    // تحميل الخطوط المرسومة المحفوظة
     let drawnLines = [];
-    try {
-      const saved = JSON.parse(localStorage.getItem('btc_v7_lines') || '[]');
-      if (Array.isArray(saved)) drawnLines = saved;
-    } catch (e) { drawnLines = []; }
-
-    // حالة الرسم والتحريك التفاعلي للخط من نقطة لنقطة
-    let draftLine = null;       // { p1: {xNorm, price}, p2: {xNorm, price}, startX, startY, dragged }
-    let activeDrag = null;      // { lineIndex, target: 'p1'|'p2'|'line', startX, startY, origP1, origP2 }
+    let draftLine = null;
+    let activeDrag = null;
     let activePointerId = null;
 
     const dataStore = {};
@@ -489,9 +496,75 @@
     const alertBannerEl = document.getElementById('alertBanner');
     const drawHintEl = document.getElementById('drawHint');
 
+    // بناء قائمة الشهر الحالي + آخر 24 شهراً سابقاً
+    function populateMonthSelect() {
+      const sel = document.getElementById('monthSelect');
+      sel.innerHTML = '';
+
+      const now = new Date();
+      const curYear = now.getUTCFullYear();
+      const curMonth = now.getUTCMonth();
+
+      const liveOpt = document.createElement('option');
+      liveOpt.value = 'current';
+      liveOpt.textContent = `الشهر الحالي (${arabicMonths[curMonth]} ${curYear}) ●`;
+      sel.appendChild(liveOpt);
+
+      for (let i = 1; i <= 24; i++) {
+        const d = new Date(Date.UTC(curYear, curMonth - i, 1));
+        const y = d.getUTCFullYear();
+        const m = d.getUTCMonth();
+        const mm = String(m + 1).padStart(2, '0');
+        const opt = document.createElement('option');
+        opt.value = `${y}-${mm}`;
+        opt.textContent = `${arabicMonths[m]} ${y}`;
+        sel.appendChild(opt);
+      }
+    }
+
+    function getSelectedMonthBounds() {
+      if (state.selectedMonth === 'current') {
+        const now = new Date();
+        const y = now.getUTCFullYear();
+        const m = now.getUTCMonth();
+        return {
+          isCurrent: true,
+          label: `${arabicMonths[m]} ${y}`,
+          startMs: Date.UTC(y, m, 1, 0, 0, 0),
+          endMs: Date.UTC(y, m + 1, 1, 0, 0, 0)
+        };
+      }
+      const [yStr, mStr] = state.selectedMonth.split('-');
+      const y = Number(yStr);
+      const m = Number(mStr) - 1;
+      return {
+        isCurrent: false,
+        label: `${arabicMonths[m]} ${y}`,
+        startMs: Date.UTC(y, m, 1, 0, 0, 0),
+        endMs: Date.UTC(y, m + 1, 1, 0, 0, 0)
+      };
+    }
+
+    // حفظ وتحميل الخطوط المرسومة لكل شهر على حدة
+    function getLinesStorageKey() {
+      return `btc_v8_lines_${state.selectedMonth}`;
+    }
+
+    function loadLinesForSelectedMonth() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(getLinesStorageKey()) || '[]');
+        drawnLines = Array.isArray(saved) ? saved : [];
+      } catch (e) {
+        drawnLines = [];
+      }
+      draftLine = null;
+      activeDrag = null;
+      updateLineButtons();
+    }
+
     function saveLines() {
       try {
-        localStorage.setItem('btc_v7_lines', JSON.stringify(drawnLines));
+        localStorage.setItem(getLinesStorageKey(), JSON.stringify(drawnLines));
       } catch (e) {}
       updateLineButtons();
     }
@@ -576,7 +649,7 @@
     }
 
     function checkPriceAlerts(prevPrice, last, oldHigh, oldLow) {
-      if (!state.alertEnabled || prevPrice === null || !monthlyCandle) return;
+      if (!state.alertEnabled || state.selectedMonth !== 'current' || prevPrice === null || !monthlyCandle) return;
       const span = oldHigh - oldLow;
       if (span <= 0) return;
 
@@ -666,7 +739,6 @@
       };
     }
 
-    // حساب المسافة من نقطة إلى قطعة مستقيمة لتسهيل الإمساك بالخط وتحريكه
     function distToSegment(px, py, x1, y1, x2, y2) {
       const dx = x2 - x1;
       const dy = y2 - y1;
@@ -677,30 +749,21 @@
       return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
     }
 
-    // فحص هل المؤشر يلمس إحدى نقطتي النهاية أو جسم خط مرسوم
     function hitTestLines(mx, my) {
-      const handleRadius = 20; // مساحة لمس مريحة للموبايل والماوس
+      const handleRadius = 20;
       const lineRadius = 11;
 
-      // الأولوية دائماً لنقطتي النهاية (لتحريك نقطة لنقطة بسهولة)
       for (let i = drawnLines.length - 1; i >= 0; i--) {
         const s1 = logicalToScreen(drawnLines[i].p1);
         const s2 = logicalToScreen(drawnLines[i].p2);
-        if (Math.hypot(mx - s1.x, my - s1.y) <= handleRadius) {
-          return { lineIndex: i, target: 'p1' };
-        }
-        if (Math.hypot(mx - s2.x, my - s2.y) <= handleRadius) {
-          return { lineIndex: i, target: 'p2' };
-        }
+        if (Math.hypot(mx - s1.x, my - s1.y) <= handleRadius) return { lineIndex: i, target: 'p1' };
+        if (Math.hypot(mx - s2.x, my - s2.y) <= handleRadius) return { lineIndex: i, target: 'p2' };
       }
 
-      // فحص جسم الخط نفسه لتحريك الخط بالكامل
       for (let i = drawnLines.length - 1; i >= 0; i--) {
         const s1 = logicalToScreen(drawnLines[i].p1);
         const s2 = logicalToScreen(drawnLines[i].p2);
-        if (distToSegment(mx, my, s1.x, s1.y, s2.x, s2.y) <= lineRadius) {
-          return { lineIndex: i, target: 'line' };
-        }
+        if (distToSegment(mx, my, s1.x, s1.y, s2.x, s2.y) <= lineRadius) return { lineIndex: i, target: 'line' };
       }
       return null;
     }
@@ -710,16 +773,12 @@
       sorted.forEach(t => { t.y = Math.max(minY, Math.min(maxY, t.rawY)); });
 
       for (let i = 1; i < sorted.length; i++) {
-        if (sorted[i].y - sorted[i - 1].y < tagH) {
-          sorted[i].y = sorted[i - 1].y + tagH;
-        }
+        if (sorted[i].y - sorted[i - 1].y < tagH) sorted[i].y = sorted[i - 1].y + tagH;
       }
       for (let i = sorted.length - 1; i >= 0; i--) {
         if (sorted[i].y > maxY) {
           sorted[i].y = maxY;
-          if (i > 0 && sorted[i].y - sorted[i - 1].y < tagH) {
-            sorted[i - 1].y = sorted[i].y - tagH;
-          }
+          if (i > 0 && sorted[i].y - sorted[i - 1].y < tagH) sorted[i - 1].y = sorted[i].y - tagH;
         }
       }
       return sorted;
@@ -772,19 +831,13 @@
       ];
     }
 
-    // رسم خط تفاعلي واحد (مرسوم أو قيد السحب) مع النقطتين وفرق السعر والنسبة
     function drawPointToPointLine(line, isDraft, isDark, fibFont) {
       const s1 = logicalToScreen(line.p1);
       const s2 = logicalToScreen(line.p2);
       const diff = line.p2.price - line.p1.price;
       const pct = (diff / Math.max(line.p1.price, 0.01)) * 100;
-      const isUp = diff >= 0;
+      const lineColor = isDraft ? '#fde047' : (diff >= 0 ? '#34d399' : '#fb7185');
 
-      const lineColor = isDraft
-        ? '#fde047'
-        : (isUp ? '#34d399' : '#fb7185');
-
-      // توهج خلفي للخط لسهولة رؤيته فوق الشمعات
       ctx.save();
       ctx.strokeStyle = isDark ? 'rgba(0, 0, 0, 0.65)' : 'rgba(255, 255, 255, 0.75)';
       ctx.lineWidth = 5.5;
@@ -794,7 +847,6 @@
       ctx.lineTo(s2.x, s2.y);
       ctx.stroke();
 
-      // الخط الرئيسي
       ctx.strokeStyle = lineColor;
       ctx.lineWidth = 3;
       if (isDraft) ctx.setLineDash([8, 5]);
@@ -804,10 +856,8 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // رسم سهم اتجاه عند النقطة الثانية لتوضيح الحركة من نقطة 1 إلى نقطة 2
       const angle = Math.atan2(s2.y - s1.y, s2.x - s1.x);
-      const len = Math.hypot(s2.x - s1.x, s2.y - s1.y);
-      if (len > 22) {
+      if (Math.hypot(s2.x - s1.x, s2.y - s1.y) > 22) {
         const arrowLen = 13;
         const tipX = s2.x - Math.cos(angle) * 9;
         const tipY = s2.y - Math.sin(angle) * 9;
@@ -820,7 +870,6 @@
         ctx.fill();
       }
 
-      // رسم مقبضي النقطتين (دوائر واضحة قابلة للإمساك والتحريك)
       const drawHandle = (pt, fill) => {
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, 8, 0, Math.PI * 2);
@@ -833,7 +882,6 @@
       drawHandle(s1, '#f7931a');
       drawHandle(s2, lineColor);
 
-      // بطاقة القياس في منتصف الخط (فرق الدولار + النسبة المئوية)
       const midX = (s1.x + s2.x) / 2;
       const midY = (s1.y + s2.y) / 2;
       const sign = diff >= 0 ? '+' : '';
@@ -859,7 +907,6 @@
       ctx.textBaseline = 'middle';
       ctx.fillText(infoTxt, bx + tw / 2, by + th / 2 + 1);
 
-      // عرض سعري النقطتين بوضوح أثناء السحب أو الرسم
       if (isDraft || activeDrag) {
         const drawEndTag = (sx, sy, priceVal, col) => {
           const pTxt = '$' + formatPrice(priceVal, 0);
@@ -943,21 +990,12 @@
 
       const rangeSpan = exactHigh - exactLow;
 
-      currentScale = {
-        minP: exactLow,
-        maxP: exactHigh,
-        plotTop,
-        plotBottom,
-        plotW,
-        axisW
-      };
+      currentScale = { minP: exactLow, maxP: exactHigh, plotTop, plotBottom, plotW, axisW };
 
-      // 1) خلفية شريط العناوين والعدد
       ctx.fillStyle = barBg;
       ctx.fillRect(0, 0, W, headerH);
       ctx.fillRect(0, H - footerH, W, footerH);
 
-      // 2) تظليل المنطقة الذهبية (38.2% - 61.8%)
       if (state.levelsMode === 'fib') {
         const y618 = priceToY(exactLow + rangeSpan * 0.618);
         const y382 = priceToY(exactLow + rangeSpan * 0.382);
@@ -965,7 +1003,6 @@
         ctx.fillRect(0, y618, plotW, y382 - y618);
       }
 
-      // 3) تقسيم الأعمدة الخمسة
       layoutZones = [];
       let curX = plotW;
 
@@ -1024,7 +1061,6 @@
       ctx.lineTo(W, H - footerH + 0.5);
       ctx.stroke();
 
-      // 4) خطوط النسب
       const activeLevels = getActiveLevels(exactLow, rangeSpan, isDark);
 
       activeLevels.forEach(lvl => {
@@ -1040,7 +1076,6 @@
         ctx.restore();
       });
 
-      // 5) رسم الشمعات
       layoutZones.forEach(zone => {
         const { candles, x1, colW } = zone;
         const n = candles.length;
@@ -1081,7 +1116,6 @@
         });
       });
 
-      // 6) الخطوط الأربعة الرئيسية (أعلى، افتتاح، إغلاق، أقل)
       const refLines = [
         { price: exactHigh,           color: '#10b981', dash: [],     width: 2.2 },
         { price: monthlyCandle.open,  color: '#f7931a', dash: [7, 4], width: 2.2 },
@@ -1102,7 +1136,6 @@
         ctx.restore();
       });
 
-      // 7) بطاقات الأسعار على المحور الأيمن وشارات النسب على اليسار
       const ohlcTags = resolveTagPositions(
         refLines.map(l => ({ ...l, rawY: priceToY(l.price) })),
         plotTop + tagH / 2 + 1,
@@ -1182,13 +1215,9 @@
         ctx.fillText(formatPrice(t.price, 1), bx + bw / 2, t.y + 1);
       });
 
-      // 8) رسم الخطوط المرسومة من نقطة لنقطة + الخط الجاري رسمه حالياً
       drawnLines.forEach(line => drawPointToPointLine(line, false, isDark, fibFont));
-      if (draftLine) {
-        drawPointToPointLine(draftLine, true, isDark, fibFont);
-      }
+      if (draftLine) drawPointToPointLine(draftLine, true, isDark, fibFont);
 
-      // 9) خط التقاطع والمعاينة عند عدم السحب
       if (hoverPos && hoverPos.x >= 0 && hoverPos.x <= plotW && hoverPos.y >= plotTop && hoverPos.y <= plotBottom) {
         const hY = Math.round(hoverPos.y) + 0.5;
         const hoveredPrice = yToPrice(hoverPos.y);
@@ -1202,7 +1231,6 @@
         ctx.lineTo(plotW, hY);
         ctx.stroke();
 
-        // إظهار نافذة الشمعة فقط في الوضع العادي (بدون تشتيت أثناء الرسم أو سحب الخط)
         if (!state.drawMode && !activeDrag && !draftLine) {
           const zone = layoutZones.find(z => hoverPos.x >= z.x1 && hoverPos.x <= z.x2);
           let nearest = null;
@@ -1284,7 +1312,7 @@
       tooltipEl.style.top = top + 'px';
     }
 
-    // ================= أحداث الرسم والتحريك (ماوس + لمس) =================
+    // ================= أحداث الرسم والتحريك =================
     function getCanvasPoint(e) {
       const rect = canvas.getBoundingClientRect();
       return { x: e.clientX - rect.left, y: e.clientY - rect.top };
@@ -1297,7 +1325,6 @@
 
       hoverPos = pt;
 
-      // 1) إمكانية إمساك أي نقطة نهاية أو خط مرسوم وتحريكه في أي وقت
       const hit = hitTestLines(pt.x, pt.y);
       if (hit && !draftLine) {
         const line = drawnLines[hit.lineIndex];
@@ -1317,25 +1344,17 @@
         return;
       }
 
-      // 2) في وضع الرسم: بدء خط جديد أو تثبيت النقطة الثانية
       if (state.drawMode) {
         const logical = screenToLogical(pt.x, pt.y);
 
         if (!draftLine) {
           playClick();
-          draftLine = {
-            p1: logical,
-            p2: { ...logical },
-            startX: pt.x,
-            startY: pt.y,
-            dragged: false
-          };
+          draftLine = { p1: logical, p2: { ...logical }, startX: pt.x, startY: pt.y, dragged: false };
           activePointerId = e.pointerId;
           canvas.setPointerCapture(e.pointerId);
           drawHintEl.textContent = 'تحرك للنقطة الثانية ثم ارفع إصبعك أو اضغط لتثبيت الخط';
           drawChart();
         } else {
-          // الضغطة الثانية تثبّت الخط
           draftLine.p2 = logical;
           drawnLines.push({ p1: draftLine.p1, p2: draftLine.p2 });
           draftLine = null;
@@ -1352,7 +1371,6 @@
       const pt = getCanvasPoint(e);
       hoverPos = pt;
 
-      // تحريك نقطة أو خط مرسوم بالكامل
       if (activeDrag) {
         const line = drawnLines[activeDrag.lineIndex];
         if (activeDrag.target === 'p1') {
@@ -1362,30 +1380,20 @@
         } else if (activeDrag.target === 'line') {
           const dxNorm = (pt.x - activeDrag.startX) / Math.max(currentScale.plotW, 1);
           const dPrice = yToPrice(pt.y) - yToPrice(activeDrag.startY);
-          line.p1 = {
-            xNorm: Math.max(0, Math.min(1, activeDrag.origP1.xNorm + dxNorm)),
-            price: activeDrag.origP1.price + dPrice
-          };
-          line.p2 = {
-            xNorm: Math.max(0, Math.min(1, activeDrag.origP2.xNorm + dxNorm)),
-            price: activeDrag.origP2.price + dPrice
-          };
+          line.p1 = { xNorm: Math.max(0, Math.min(1, activeDrag.origP1.xNorm + dxNorm)), price: activeDrag.origP1.price + dPrice };
+          line.p2 = { xNorm: Math.max(0, Math.min(1, activeDrag.origP2.xNorm + dxNorm)), price: activeDrag.origP2.price + dPrice };
         }
         drawChart();
         return;
       }
 
-      // تحريك طرف الخط الثاني أثناء الرسم المباشر
       if (draftLine) {
-        if (Math.hypot(pt.x - draftLine.startX, pt.y - draftLine.startY) > 14) {
-          draftLine.dragged = true;
-        }
+        if (Math.hypot(pt.x - draftLine.startX, pt.y - draftLine.startY) > 14) draftLine.dragged = true;
         draftLine.p2 = screenToLogical(pt.x, pt.y);
         drawChart();
         return;
       }
 
-      // تغيير شكل المؤشر عند الوقوف فوق أي نقطة قابلة للتحريك
       const hit = hitTestLines(pt.x, pt.y);
       canvas.style.cursor = hit ? 'grab' : 'crosshair';
       drawChart();
@@ -1405,7 +1413,6 @@
         return;
       }
 
-      // إذا رسم المستخدم بطريقة "اضغط واسحب ثم اترك" يتم تثبيت الخط فوراً
       if (draftLine && draftLine.dragged) {
         const pt = getCanvasPoint(e);
         draftLine.p2 = screenToLogical(pt.x, pt.y);
@@ -1429,7 +1436,6 @@
       }
     });
 
-    // زر ESC لإلغاء الخط قيد الرسم
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && draftLine) {
         draftLine = null;
@@ -1454,12 +1460,8 @@
 
     function undoLastLine() {
       playClick();
-      if (draftLine) {
-        draftLine = null;
-      } else {
-        drawnLines.pop();
-        saveLines();
-      }
+      if (draftLine) draftLine = null;
+      else { drawnLines.pop(); saveLines(); }
       drawChart();
     }
 
@@ -1471,7 +1473,7 @@
       drawChart();
     }
 
-    // ================= جلب البيانات الحية =================
+    // ================= جلب البيانات (للشهر الحالي أو أي شهر سابق) =================
     function updateHeaderValues() {
       if (!monthlyCandle) return;
       document.getElementById('lblHigh').textContent = '$' + formatPrice(monthlyCandle.high, 1);
@@ -1480,36 +1482,40 @@
       document.getElementById('lblLow').textContent = '$' + formatPrice(monthlyCandle.low, 1);
     }
 
-    async function fetchOkxCandles(instId, bar, fallbackBar, neededCount, stopAtSec = 0) {
-      const fetchWithBar = async (barCode) => {
+    // جلب شمعات شهر محدد من OKX (يدعم الشهور السابقة عبر history-candles)
+    async function fetchOkxRange(instId, bar, fallbackBar, startMs, endMs, isCurrent) {
+      const endpoint = isCurrent ? 'candles' : 'history-candles';
+      const maxLimit = isCurrent ? 300 : 100;
+
+      const run = async (barCode) => {
         const map = new Map();
-        let after = '';
+        let after = isCurrent ? '' : String(endMs);
         let attempts = 0;
 
-        while (map.size < neededCount && attempts < 6) {
-          const limit = Math.min(300, neededCount - map.size + 10);
-          const url = `https://www.okx.com/api/v5/market/candles?instId=${instId}&bar=${barCode}&limit=${limit}${after ? '&after=' + after : ''}`;
+        while (attempts < 10) {
+          const url = `https://www.okx.com/api/v5/market/${endpoint}?instId=${instId}&bar=${barCode}&limit=${maxLimit}${after ? '&after=' + after : ''}`;
           const res = await fetch(url);
           const json = await res.json();
           if (!json.data || json.data.length === 0) break;
 
-          let oldestSec = Infinity;
+          let oldestMs = Infinity;
           json.data.forEach(row => {
             const ts = Number(row[0]);
-            const sec = Math.floor(ts / 1000);
-            if (sec < oldestSec) oldestSec = sec;
-            map.set(ts, {
-              time: sec,
-              open: parseFloat(row[1]),
-              high: parseFloat(row[2]),
-              low: parseFloat(row[3]),
-              close: parseFloat(row[4])
-            });
+            if (ts < oldestMs) oldestMs = ts;
+            if (ts >= startMs && ts < endMs) {
+              map.set(ts, {
+                time: Math.floor(ts / 1000),
+                open: parseFloat(row[1]),
+                high: parseFloat(row[2]),
+                low: parseFloat(row[3]),
+                close: parseFloat(row[4])
+              });
+            }
           });
 
           after = json.data[json.data.length - 1][0];
           attempts++;
-          if (stopAtSec > 0 && oldestSec <= stopAtSec) break;
+          if (oldestMs < startMs) break;
         }
 
         return Array.from(map.entries())
@@ -1517,17 +1523,19 @@
           .map(entry => entry[1]);
       };
 
-      let rows = await fetchWithBar(bar);
+      let rows = await run(bar);
       if (rows.length === 0 && fallbackBar !== bar) {
-        rows = await fetchWithBar(fallbackBar);
+        rows = await run(fallbackBar);
       }
       return rows;
     }
 
-    async function fetchBinanceCandles(interval, neededCount) {
-      const url = `https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${interval}&limit=${Math.min(1000, neededCount)}`;
+    // جلب شمعات شهر محدد من Binance في طلب واحد سريع
+    async function fetchBinanceRange(interval, startMs, endMs) {
+      const url = `https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${interval}&startTime=${startMs}&endTime=${endMs - 1}&limit=1000`;
       const res = await fetch(url);
       const data = await res.json();
+      if (!Array.isArray(data)) return [];
       return data.map(row => ({
         time: Math.floor(row[0] / 1000),
         open: parseFloat(row[1]),
@@ -1537,79 +1545,81 @@
       }));
     }
 
-    async function fetchTfRaw(tf, count, stopAtSec = 0) {
+    async function fetchTfForMonth(tf, bounds) {
       try {
-        if (state.source === 'okx_spot') return await fetchOkxCandles('BTC-USDT', tf.okxBar, tf.okxFallback, count, stopAtSec);
-        if (state.source === 'okx_swap') return await fetchOkxCandles('BTC-USDT-SWAP', tf.okxBar, tf.okxFallback, count, stopAtSec);
-        return await fetchBinanceCandles(tf.binanceBar, count);
+        let rows = [];
+        if (state.source === 'okx_spot') {
+          rows = await fetchOkxRange('BTC-USDT', tf.okxBar, tf.okxFallback, bounds.startMs, bounds.endMs, bounds.isCurrent);
+        } else if (state.source === 'okx_swap') {
+          rows = await fetchOkxRange('BTC-USDT-SWAP', tf.okxBar, tf.okxFallback, bounds.startMs, bounds.endMs, bounds.isCurrent);
+        } else {
+          rows = await fetchBinanceRange(tf.binanceBar, bounds.startMs, bounds.endMs);
+        }
+        if (rows.length === 0) {
+          rows = await fetchBinanceRange(tf.binanceBar, bounds.startMs, bounds.endMs);
+        }
+        return rows;
       } catch (err) {
-        return await fetchBinanceCandles(tf.binanceBar, count);
+        return await fetchBinanceRange(tf.binanceBar, bounds.startMs, bounds.endMs);
       }
     }
 
     async function refreshAll(showLoader = false) {
+      const bounds = getSelectedMonthBounds();
       const loader = document.getElementById('loader');
+
       if (showLoader) {
         playClick();
         loader.style.display = 'grid';
-        loader.textContent = 'جاري تحميل الشمعات...';
+        loader.textContent = `جاري تحميل بيانات شهر ${bounds.label}...`;
       }
 
       try {
-        const mRows = await fetchTfRaw(timeframes[0], 1, 0);
-        const m = mRows.slice(-1)[0];
-        if (!m) throw new Error('No monthly data');
+        // جلب اليومي و4 ساعات والساعة للشهر المختار بالتوازي
+        const [dFinal, h4Final, h1Final] = await Promise.all([
+          fetchTfForMonth(timeframes[2], bounds),
+          fetchTfForMonth(timeframes[3], bounds),
+          fetchTfForMonth(timeframes[4], bounds)
+        ]);
 
-        if (state.mode === 'pure_month') {
-          const [dRaw, h4Raw, h1Raw] = await Promise.all([
-            fetchTfRaw(timeframes[2], 32, m.time),
-            fetchTfRaw(timeframes[3], 200, m.time),
-            fetchTfRaw(timeframes[4], 760, m.time)
-          ]);
+        const baseList = dFinal.length > 0 ? dFinal : (h4Final.length > 0 ? h4Final : h1Final);
+        if (!baseList || baseList.length === 0) throw new Error('No data for month');
 
-          const dMonth = dRaw.filter(c => c.time >= m.time);
-          const h4Month = h4Raw.filter(c => c.time >= m.time);
-          const h1Month = h1Raw.filter(c => c.time >= m.time);
+        // بناء الشمعة الشهرية بدقة 100% من شمعات الشهر لضمان التطابق الكامل بين الـ 5 فريمات
+        const allCandles = [...dFinal, ...h4Final, ...h1Final];
+        let mHigh = -Infinity;
+        let mLow = Infinity;
+        allCandles.forEach(c => {
+          if (c.high > mHigh) mHigh = c.high;
+          if (c.low < mLow) mLow = c.low;
+        });
 
-          const dailyFinal = dMonth.length > 0 ? dMonth : dRaw.slice(-1);
-          const weeklyFinal = buildMonthlyWeeksFromDaily(dailyFinal);
-          const h4Final = h4Month.length > 0 ? h4Month : h4Raw.slice(-1);
-          const h1Final = h1Month.length > 0 ? h1Month : h1Raw.slice(-1);
+        const firstCandle = h1Final[0] || h4Final[0] || dFinal[0];
+        const lastCandle = h1Final[h1Final.length - 1] || h4Final[h4Final.length - 1] || dFinal[dFinal.length - 1];
 
-          [...dailyFinal, ...h4Final, ...h1Final].forEach(c => {
-            if (c.high > m.high) m.high = c.high;
-            if (c.low < m.low) m.low = c.low;
-          });
-          if (h1Final.length > 0) m.close = h1Final[h1Final.length - 1].close;
+        const mCandle = {
+          time: Math.floor(bounds.startMs / 1000),
+          open: firstCandle.open,
+          high: mHigh,
+          low: mLow,
+          close: lastCandle.close
+        };
 
-          monthlyCandle = m;
-          dataStore['tf_1M'] = [m];
-          dataStore['tf_1W'] = weeklyFinal;
-          dataStore['tf_1D'] = dailyFinal;
-          dataStore['tf_4H'] = h4Final;
-          dataStore['tf_1H'] = h1Final;
-        } else {
-          const [wRaw, dRaw, h4Raw, h1Raw] = await Promise.all([
-            fetchTfRaw(timeframes[1], 4, 0),
-            fetchTfRaw(timeframes[2], 7, 0),
-            fetchTfRaw(timeframes[3], 6, 0),
-            fetchTfRaw(timeframes[4], 24, 0)
-          ]);
+        const wFinal = buildMonthlyWeeksFromDaily(dFinal);
 
-          monthlyCandle = m;
-          dataStore['tf_1M'] = [m];
-          dataStore['tf_1W'] = wRaw.slice(-4);
-          dataStore['tf_1D'] = dRaw.slice(-7);
-          dataStore['tf_4H'] = h4Raw.slice(-6);
-          dataStore['tf_1H'] = h1Raw.slice(-24);
-        }
+        monthlyCandle = mCandle;
+        dataStore['tf_1M'] = [mCandle];
+        dataStore['tf_1W'] = wFinal;
+        dataStore['tf_1D'] = dFinal;
+        dataStore['tf_4H'] = h4Final;
+        dataStore['tf_1H'] = h1Final;
 
         updateHeaderValues();
         loader.style.display = 'none';
         drawChart();
       } catch (err) {
         loader.style.display = 'grid';
-        loader.textContent = 'تعذر التحميل - اضغط تحديث ↻';
+        loader.textContent = 'تعذر تحميل الشهر - اضغط تحديث ↻';
       }
     }
 
@@ -1640,7 +1650,8 @@
       changeEl.className = pct >= 0 ? 'up' : 'down';
       document.title = `${formatPrice(last, 0)} $ | BTC`;
 
-      if (monthlyCandle) {
+      // تحديث الشارت لحظياً فقط عند عرض "الشهر الحالي" (لا نلمس الشهور المؤرشفة)
+      if (state.selectedMonth === 'current' && monthlyCandle) {
         const oldHigh = monthlyCandle.high;
         const oldLow = monthlyCandle.low;
         checkPriceAlerts(prevLivePrice, last, oldHigh, oldLow);
@@ -1668,13 +1679,13 @@
     function toggleAlert() {
       ensureAudioContext();
       state.alertEnabled = !state.alertEnabled;
-      localStorage.setItem('btc_v7_alert', String(state.alertEnabled));
+      localStorage.setItem('btc_v8_alert', String(state.alertEnabled));
       applyAlertUI();
 
       if (state.alertEnabled) {
         playAlertSound('gold');
         alertBannerEl.className = 'type-gold';
-        alertBannerEl.textContent = '🔔 تم تفعيل التنبيه الصوتي (61.8% / 38.2% / قمة وقاع الشهر)';
+        alertBannerEl.textContent = '🔔 تم تفعيل التنبيه الصوتي للشهر الحالي (61.8% / 38.2% / قمة وقاع)';
         alertBannerEl.style.display = 'flex';
         clearTimeout(alertBannerTimer);
         alertBannerTimer = setTimeout(hideAlertBanner, 3200);
@@ -1693,7 +1704,7 @@
     function toggleFontSize() {
       playClick();
       state.fontSize = state.fontSize === 'large' ? 'xlarge' : 'large';
-      localStorage.setItem('btc_v7_font', state.fontSize);
+      localStorage.setItem('btc_v8_font', state.fontSize);
       applyFontUI();
       drawChart();
     }
@@ -1709,7 +1720,7 @@
     function toggleTheme() {
       playClick();
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('btc_v7_theme', state.theme);
+      localStorage.setItem('btc_v8_theme', state.theme);
       applyThemeUI();
       drawChart();
     }
@@ -1731,40 +1742,44 @@
 
     new ResizeObserver(() => drawChart()).observe(board);
 
+    document.getElementById('monthSelect').addEventListener('change', (e) => {
+      state.selectedMonth = e.target.value;
+      loadLinesForSelectedMonth();
+      refreshAll(true);
+    });
+
     document.getElementById('sourceSelect').addEventListener('change', (e) => {
       state.source = e.target.value;
-      localStorage.setItem('btc_v7_source', state.source);
+      localStorage.setItem('btc_v8_source', state.source);
       prevLivePrice = null;
       refreshAll(true);
       fetchLivePrice();
     });
 
-    document.getElementById('modeSelect').addEventListener('change', (e) => {
-      state.mode = e.target.value;
-      localStorage.setItem('btc_v7_mode', state.mode);
-      refreshAll(true);
-    });
-
     document.getElementById('levelsSelect').addEventListener('change', (e) => {
       playClick();
       state.levelsMode = e.target.value;
-      localStorage.setItem('btc_v7_levels', state.levelsMode);
+      localStorage.setItem('btc_v8_levels', state.levelsMode);
       drawChart();
     });
 
+    // التشغيل الأولي
+    populateMonthSelect();
     document.getElementById('sourceSelect').value = state.source;
-    document.getElementById('modeSelect').value = state.mode;
     document.getElementById('levelsSelect').value = state.levelsMode;
     applyThemeUI();
     applyFontUI();
     applyAlertUI();
-    updateLineButtons();
+    loadLinesForSelectedMonth();
     refreshAll(true);
     fetchLivePrice();
     updateClock();
 
     setInterval(fetchLivePrice, 5000);
-    setInterval(() => refreshAll(false), 15000);
+    setInterval(() => {
+      // التحديث التلقائي كل 15 ثانية يعمل فقط على الشهر الحالي
+      if (state.selectedMonth === 'current') refreshAll(false);
+    }, 15000);
     setInterval(updateClock, 1000);
   </script>
 </body>
